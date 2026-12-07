@@ -58,7 +58,9 @@ const skills = [
         <ul class="contact" role="list">
           <li><a href={`mailto:${site.email}`}><Icon name="mail" /> {site.email}</a></li>
           <li><a href={site.github} target="_blank" rel="me noopener"><Icon name="github" /> GitHub</a></li>
-          <li><a href={site.linkedin} target="_blank" rel="me noopener"><Icon name="linkedin" /> LinkedIn</a></li>
+          {site.linkedin && (
+            <li><a href={site.linkedin} target="_blank" rel="me noopener"><Icon name="linkedin" /> LinkedIn</a></li>
+          )}
         </ul>
         <a class="btn" href={url(site.resume)} download><Icon name="download" /> Download résumé (PDF)</a>
       </aside>

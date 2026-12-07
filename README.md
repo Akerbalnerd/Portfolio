@@ -86,7 +86,8 @@ deploys it to GitHub Pages. Visitors' browsers never have to parse a STEP file.
 
 ## Personal details, résumé and About page
 
-- Name, email, GitHub, LinkedIn and the default home view: `src/data/site.ts`
+- Name, email, GitHub, LinkedIn and the default home view: `src/data/site.ts`. LinkedIn is hidden while
+  `linkedin` is `''`; paste your profile URL there to show the link on the About page.
 - Résumé: replace `public/resume.pdf` (keep the file name)
 - About page text and skills: `src/pages/about.astro`
 
