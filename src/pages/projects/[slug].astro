@@ -1,0 +1,436 @@
+---
+import { getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ModelViewer from '../../components/ModelViewer.astro';
+import PcbViewer from '../../components/PcbViewer.astro';
+import Gallery from '../../components/Gallery.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../data/site';
+import { getProjects, getAssets, getPhotos, getCover, projectTags, formatBytes, formatDate, inkFor } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, prev: projects[i - 1], next: projects[i + 1] },
+  }));
+}
+
+const { project, prev, next } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+const assets = getAssets(project.id);
+const photos = getPhotos(project);
+const cover = getCover(project);
+const og = cover ? (await getImage({ src: cover.image, width: 1200, format: 'jpg' })).src : undefined;
+const tags = projectTags(project);
+const ink = inkFor(d.color);
+const label = (name: string, fallback: string) => d.labels[name] ?? fallback;
+const boardTitle = (name: string, fallback: string) =>
+  d.labels[name] ?? (assets.pcb.length === 1 && name === project.id ? d.title : fallback);
+
+const sections = [
+  { id: 'overview', label: 'Overview' },
+  assets.cad.length && { id: 'cad', label: assets.cad.length > 1 ? 'CAD models' : 'CAD model' },
+  assets.pcb.length && { id: 'pcb', label: assets.pcb.length > 1 ? 'Circuit boards' : 'Circuit board' },
+  photos.length && { id: 'photos', label: 'Photos' },
+].filter(Boolean) as { id: string; label: string }[];
+
+const facts = [
+  ['Date', formatDate(d.date)],
+  d.role && ['Role', d.role],
+  d.duration && ['Duration', d.duration],
+  d.status && ['Status', d.status],
+].filter(Boolean) as [string, string][];
+---
+
+<Base title={d.title} description={d.summary} image={og} accent={d.color}>
+  <article>
+    <header class="folder-head" style={`--c:${d.color};--ink-on:${ink}`}>
+      <div class="wrap">
+        <a class="back" href={url()}><Icon name="arrow-left" size={16} /> All projects</a>
+        <div class="tab" aria-hidden="true">Project file</div>
+        <div class="cover-sheet">
+          <div class="head-text">
+            <ul class="tags" aria-label="Tags">
+              {tags.map((t) => <li class="chip">{t}</li>)}
+            </ul>
+            <h1>{d.title}</h1>
+            <p class="lede">{d.summary}</p>
+            <dl class="facts">
+              {facts.map(([k, v]) => (
+                <div>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+              {d.tools.length > 0 && (
+                <div class="tools">
+                  <dt>Tools</dt>
+                  <dd>{d.tools.join(' · ')}</dd>
+                </div>
+              )}
+            </dl>
+            {d.links.length > 0 && (
+              <div class="links">
+                {d.links.map((l) => (
+                  <a class="btn ghost" href={l.url} target="_blank" rel="noopener">
+                    {l.label} <Icon name="external" size={15} />
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {
+      sections.length > 2 && (
+        <nav class="section-nav" aria-label="On this page">
+          <div class="wrap">
+            <ul>
+              {sections.map((s) => (
+                <li>
+                  <a href={`#${s.id}`}>{s.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      )
+    }
+
+    <div class="wrap body">
+      <section id="overview" class="block">
+        <div class="prose"><Content /></div>
+      </section>
+
+      {
+        assets.cad.length > 0 && (
+          <section id="cad" class="block" aria-labelledby="cad-h">
+            <div class="block-head">
+              <p class="eyebrow"><Icon name="cube" size={14} /> 3D CAD</p>
+              <h2 id="cad-h">{assets.cad.length > 1 ? 'CAD models' : 'CAD model'}</h2>
+            </div>
+            {assets.cad.map((m) => (
+              <div class="model-card">
+                <ModelViewer src={m.glb} label={label(m.name, m.title)} />
+                <div class="model-info">
+                  <h3>{label(m.name, m.title)}</h3>
+                  <dl>
+                    <div><dt>Bounding box</dt><dd>{m.size.map((n) => n.toFixed(1)).join(' × ')} mm</dd></div>
+                    <div><dt>Bodies</dt><dd>{m.parts}</dd></div>
+                    <div><dt>Triangles</dt><dd>{m.triangles.toLocaleString('en-US')}</dd></div>
+                  </dl>
+                  <a class="btn ghost small" href={url(m.download)} download>
+                    <Icon name="download" size={15} /> {m.name} <span class="size">{formatBytes(m.stepBytes)}</span>
+                  </a>
+                </div>
+              </div>
+            ))}
+          </section>
+        )
+      }
+
+      {
+        assets.pcb.length > 0 && (
+          <section id="pcb" class="block" aria-labelledby="pcb-h">
+            <div class="block-head">
+              <p class="eyebrow"><Icon name="chip" size={14} /> PCB design</p>
+              <h2 id="pcb-h">{assets.pcb.length > 1 ? 'Circuit boards' : 'Circuit board'}</h2>
+              <p class="block-sub">3D model of the assembled board, plus top, bottom and per-layer views rendered directly from the fabrication Gerbers.</p>
+            </div>
+            {assets.pcb.map((b) => (
+              <div class="board">
+                {assets.pcb.length > 1 && <h3>{boardTitle(b.name, b.title)}</h3>}
+                <PcbViewer board={b} title={boardTitle(b.name, b.title)} />
+              </div>
+            ))}
+          </section>
+        )
+      }
+
+      {
+        photos.length > 0 && (
+          <section id="photos" class="block" aria-labelledby="photos-h">
+            <div class="block-head">
+              <p class="eyebrow"><Icon name="camera" size={14} /> Build log</p>
+              <h2 id="photos-h">Photos</h2>
+            </div>
+            <Gallery photos={photos} />
+          </section>
+        )
+      }
+
+      <nav class="pager" aria-label="More projects">
+        {
+          prev ? (
+            <a href={url(`projects/${prev.id}/`)} class="pg prev" style={`--c:${prev.data.color}`}>
+              <span class="eyebrow">← Previous</span>
+              <span class="pg-title">{prev.data.title}</span>
+            </a>
+          ) : <span />
+        }
+        {
+          next && (
+            <a href={url(`projects/${next.id}/`)} class="pg next" style={`--c:${next.data.color}`}>
+              <span class="eyebrow">Next →</span>
+              <span class="pg-title">{next.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .folder-head {
+    padding-top: 1.6rem;
+  }
+  .back {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    margin-bottom: 1.4rem;
+  }
+  .back:hover {
+    color: var(--ink);
+  }
+  .tab {
+    display: block;
+    width: fit-content;
+    background: var(--c);
+    color: var(--ink-on);
+    font: 500 0.7rem/1 var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.75rem 2rem 0.6rem;
+    border-radius: 10px 10px 0 0;
+    clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+    margin-left: clamp(0rem, 8vw, 6rem);
+    translate: 0 1px;
+  }
+  .cover-sheet {
+    background: var(--c);
+    border-radius: 0 16px 16px 16px;
+    padding: clamp(0.6rem, 1.5vw, 1rem);
+    box-shadow: var(--shadow);
+  }
+  .head-text {
+    background: var(--card);
+    border-radius: 10px;
+    padding: clamp(1.4rem, 4vw, 3rem);
+    background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(60, 90, 160, 0.05) 31px 32px);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+  }
+  h1 {
+    max-width: 22ch;
+  }
+  .lede {
+    font-size: clamp(1.08rem, 1.8vw, 1.25rem);
+    color: var(--ink-2);
+    max-width: 60ch;
+    margin-bottom: 1.8rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem 2rem;
+    margin: 0;
+    padding-top: 1.3rem;
+    border-top: 1px dashed var(--line-2);
+  }
+  .facts dt,
+  .model-info dt {
+    font: 500 0.68rem/1.3 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+  .facts dd,
+  .model-info dd {
+    margin: 0.15rem 0 0;
+    font-weight: 500;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.6rem;
+  }
+
+  .section-nav {
+    position: sticky;
+    top: 64px;
+    z-index: 20;
+    margin-top: 2rem;
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .section-nav ul {
+    display: flex;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0;
+    overflow-x: auto;
+  }
+  .section-nav a {
+    display: block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .section-nav a:hover {
+    background: color-mix(in srgb, var(--project) 16%, transparent);
+    color: var(--ink);
+  }
+
+  .body {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  .block {
+    scroll-margin-top: 130px;
+  }
+  .block + .block {
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  }
+  .block-head {
+    margin-bottom: 1.5rem;
+    padding-left: 1rem;
+    border-left: 4px solid var(--project);
+  }
+  .block-head h2 {
+    margin: 0.2rem 0 0;
+  }
+  .block-head .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+  }
+  .block-sub {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    max-width: 62ch;
+  }
+  .model-card {
+    display: grid;
+    grid-template-columns: 1fr 16rem;
+    gap: 1.5rem;
+    padding: 0.8rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .model-card + .model-card {
+    margin-top: 1.5rem;
+  }
+  .model-info {
+    padding: 0.8rem 0.6rem 0.6rem 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .model-info h3 {
+    font-size: 1.25rem;
+  }
+  .model-info dl {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0.4rem 0 1.4rem;
+  }
+  .model-info .btn {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+  .small {
+    font-size: 0.82rem;
+    padding: 0.6em 0.95em;
+  }
+  .size {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    opacity: 0.65;
+  }
+  .board + .board {
+    margin-top: 2.5rem;
+  }
+  .board h3 {
+    margin-bottom: 0.8rem;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .pg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.1rem 1.3rem;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--c);
+    text-decoration: none;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s;
+  }
+  .pg:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+  .pg.next {
+    text-align: right;
+    grid-column: 2;
+  }
+  .pg-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 560;
+  }
+
+  @media (max-width: 760px) {
+    .model-card {
+      grid-template-columns: 1fr;
+      padding: 0.5rem;
+    }
+    .model-info {
+      padding: 0.4rem 0.6rem 0.8rem;
+    }
+    .model-info dl {
+      grid-template-columns: repeat(3, auto);
+    }
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pg.next {
+      grid-column: 1;
+    }
+  }
+</style>

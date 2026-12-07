@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site, url } from '../data/site';
+const pdf = url(site.resume);
+---
+
+<Base title="Résumé" description={`Résumé / CV of ${site.name}`}>
+  <div class="wrap page">
+    <header class="head">
+      <div>
+        <p class="eyebrow">Résumé</p>
+        <h1>Curriculum vitae</h1>
+      </div>
+      <div class="actions">
+        <a class="btn" href={pdf} download><Icon name="download" /> Download PDF</a>
+        <a class="btn ghost" href={pdf} target="_blank" rel="noopener"><Icon name="external" /> Open in new tab</a>
+      </div>
+    </header>
+    <div class="frame">
+      <object data={pdf} type="application/pdf" title={`${site.name} résumé`}>
+        <p class="fallback">
+          Your browser can't display the PDF inline. <a href={pdf} download>Download the résumé</a> instead.
+        </p>
+      </object>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.2rem;
+    margin-bottom: 1.8rem;
+  }
+  .head h1 {
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .frame {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    background: var(--card);
+  }
+  object {
+    display: block;
+    width: 100%;
+    height: min(85vh, 1100px);
+  }
+  .fallback {
+    padding: 2rem;
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,424 @@
+---
+import ModelViewer from './ModelViewer.astro';
+import Icon from './Icon.astro';
+import { url } from '../data/site';
+import { formatBytes, type BoardAsset } from '../lib/projects';
+
+interface Props {
+  board: BoardAsset;
+  title: string;
+}
+const { board, title } = Astro.props;
+const id = `pcb-${board.name.replace(/[^a-z0-9-]/gi, '-')}`;
+const g = board.gerber;
+
+const typeLabel: Record<string, string> = {
+  copper: 'Copper',
+  soldermask: 'Solder mask',
+  silkscreen: 'Silkscreen',
+  solderpaste: 'Solder paste',
+  outline: 'Board outline',
+  drill: 'Drills',
+  drawing: 'Drawing',
+};
+const sideOrder: Record<string, number> = { top: 0, inner: 1, bottom: 2, all: 3 };
+const typeOrder = ['copper', 'soldermask', 'silkscreen', 'solderpaste', 'outline', 'drill', 'drawing'];
+const layers = (g?.layers ?? [])
+  .map((l, i) => ({ ...l, i, label: `${l.side === 'all' ? '' : l.side[0].toUpperCase() + l.side.slice(1) + ' '}${(typeLabel[l.type] ?? l.type).toLowerCase()}` }))
+  .map((l) => ({ ...l, label: l.label[0].toUpperCase() + l.label.slice(1) }))
+  .sort((a, b) => (sideOrder[a.side] ?? 9) - (sideOrder[b.side] ?? 9) || typeOrder.indexOf(a.type) - typeOrder.indexOf(b.type));
+
+const tabs = [
+  board.model && { key: '3d', label: '3D board' },
+  g && { key: 'top', label: 'Top' },
+  g && { key: 'bottom', label: 'Bottom' },
+  g && { key: 'layers', label: 'Layers' },
+].filter(Boolean) as { key: string; label: string }[];
+---
+
+<div class="pcb" data-pcb>
+  <div class="pcb-bar">
+    <div role="tablist" aria-label={`${title} views`} class="pcb-tabs">
+      {
+        tabs.map((t, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${id}-tab-${t.key}`}
+            aria-controls={`${id}-panel-${t.key}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? '0' : '-1'}
+            data-key={t.key}
+          >
+            {t.label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="pcb-dl">
+      {
+        board.model && (
+          <a class="dl" href={url(board.model.download)} download>
+            <Icon name="download" size={15} /> STEP <span>{formatBytes(board.model.stepBytes)}</span>
+          </a>
+        )
+      }
+      {
+        g?.download && (
+          <a class="dl" href={url(g.download)} download>
+            <Icon name="download" size={15} /> Gerbers <span>.zip</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    board.model && (
+      <div role="tabpanel" id={`${id}-panel-3d`} aria-labelledby={`${id}-tab-3d`} class="pcb-panel" data-key="3d">
+        <ModelViewer src={board.model.glb} label={`${title} assembled board`} dark />
+      </div>
+    )
+  }
+  {
+    g && (
+      <>
+        <div role="tabpanel" id={`${id}-panel-top`} aria-labelledby={`${id}-tab-top`} class="pcb-panel stage" data-key="top" hidden={!!board.model}>
+          <img src={url(g.top)} alt={`Top side of ${title}, rendered from the Gerber files`} loading="lazy" width={g.width * 10} height={g.height * 10} />
+        </div>
+        <div role="tabpanel" id={`${id}-panel-bottom`} aria-labelledby={`${id}-tab-bottom`} class="pcb-panel stage" data-key="bottom" hidden>
+          <img src={url(g.bottom)} alt={`Bottom side of ${title} (mirrored as seen from below), rendered from the Gerber files`} loading="lazy" width={g.width * 10} height={g.height * 10} />
+        </div>
+        <div role="tabpanel" id={`${id}-panel-layers`} aria-labelledby={`${id}-tab-layers`} class="pcb-panel layers" data-key="layers" hidden>
+          <div class="layer-stage" data-src={url(g.layersSvg)} aria-label={`Layer view of ${title}`} role="img">
+            <span class="loading">Loading layers…</span>
+          </div>
+          <fieldset class="layer-list">
+            <legend>Layers</legend>
+            <div class="layer-actions">
+              <button type="button" data-all="on">All</button>
+              <button type="button" data-all="off">None</button>
+              <button type="button" data-all="top">Top</button>
+              <button type="button" data-all="bottom">Bottom</button>
+            </div>
+            {layers.map((l) => (
+              <label>
+                <input type="checkbox" checked data-layer={l.i} data-side={l.side} />
+                <span class="swatch" style={`--sw:${l.color}`} />
+                <span class="ln">{l.label}</span>
+                <span class="lf">{l.file}</span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
+      </>
+    )
+  }
+
+  <dl class="pcb-meta">
+    {
+      g && (
+        <>
+          <div><dt>Board size</dt><dd>{g.width.toFixed(1)} × {g.height.toFixed(1)} mm</dd></div>
+          <div><dt>Copper layers</dt><dd>{g.copperLayers}</dd></div>
+          <div><dt>Gerber files</dt><dd>{g.fileCount}</dd></div>
+        </>
+      )
+    }
+    {
+      board.model && (
+        <div><dt>Height (assembled)</dt><dd>{board.model.size[2].toFixed(1)} mm</dd></div>
+      )
+    }
+  </dl>
+</div>
+
+<script>
+  function init(root: HTMLElement) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const stage = root.querySelector<HTMLElement>('.layer-stage');
+    let layersLoaded = false;
+
+    async function loadLayers() {
+      if (layersLoaded || !stage) return;
+      layersLoaded = true;
+      try {
+        const res = await fetch(stage.dataset.src!);
+        if (!res.ok) throw new Error(String(res.status));
+        stage.innerHTML = await res.text();
+        const svg = stage.querySelector('svg');
+        svg?.removeAttribute('width');
+        svg?.removeAttribute('height');
+        svg?.setAttribute('aria-hidden', 'true');
+        sync();
+      } catch {
+        stage.innerHTML = '<span class="loading">Could not load the layer view.</span>';
+      }
+    }
+
+    function select(tab: HTMLButtonElement, focus = false) {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      }
+      for (const p of panels) p.hidden = p.dataset.key !== tab.dataset.key;
+      if (tab.dataset.key === 'layers') loadLayers();
+      if (focus) tab.focus();
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        let n = -1;
+        if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') n = 0;
+        else if (e.key === 'End') n = tabs.length - 1;
+        if (n >= 0) {
+          e.preventDefault();
+          select(tabs[n], true);
+        }
+      });
+    });
+
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('.layer-list input[type="checkbox"]')];
+    function sync() {
+      if (!stage) return;
+      for (const b of boxes) {
+        stage.querySelectorAll<SVGGElement>(`g.gl[data-layer="${b.dataset.layer}"]`).forEach((g) => {
+          g.style.display = b.checked ? '' : 'none';
+        });
+      }
+    }
+    boxes.forEach((b) => b.addEventListener('change', sync));
+    root.querySelectorAll<HTMLButtonElement>('[data-all]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.all;
+        for (const b of boxes) {
+          const s = b.dataset.side;
+          b.checked = mode === 'on' ? true : mode === 'off' ? false : s === mode || s === 'all';
+        }
+        sync();
+      }),
+    );
+  }
+  document.querySelectorAll<HTMLElement>('[data-pcb]').forEach(init);
+</script>
+
+<style>
+  .pcb {
+    border-radius: var(--radius);
+    background: #17181c;
+    color: #e9e6df;
+    padding: 0.7rem;
+    box-shadow: var(--shadow);
+  }
+  .pcb-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.1rem 0.1rem 0.7rem;
+  }
+  .pcb-tabs {
+    display: flex;
+    gap: 0.2rem;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0.25rem;
+    border-radius: 10px;
+  }
+  .pcb-tabs button {
+    all: unset;
+    font: 500 0.84rem/1 var(--font-body);
+    padding: 0.55rem 0.9rem;
+    border-radius: 7px;
+    cursor: pointer;
+    color: #b9b4a8;
+    transition: background 0.2s, color 0.2s;
+  }
+  .pcb-tabs button:hover {
+    color: #fff;
+  }
+  .pcb-tabs button[aria-selected='true'] {
+    background: #e9e6df;
+    color: #17181c;
+  }
+  .pcb-tabs button:focus-visible {
+    outline: 2px solid #8fb4ff;
+    outline-offset: 2px;
+  }
+  .pcb-dl {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .dl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font: 500 0.78rem/1 var(--font-body);
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    text-decoration: none;
+    color: #e9e6df;
+  }
+  .dl span {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    opacity: 0.6;
+  }
+  .dl:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .pcb-panel[hidden] {
+    display: none;
+  }
+  .stage {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    max-height: 72vh;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: clamp(1rem, 5%, 3rem);
+    background:
+      radial-gradient(ellipse at 50% 40%, #2b2d33 0%, #15171c 80%);
+  }
+  .stage img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
+  }
+  .layers {
+    display: grid;
+    grid-template-columns: 1fr 15.5rem;
+    gap: 0.7rem;
+  }
+  .layer-stage {
+    display: grid;
+    place-items: center;
+    min-height: 280px;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    background: #15171c;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 20px 20px;
+    padding: clamp(0.8rem, 4%, 2.4rem);
+    overflow: hidden;
+  }
+  .layer-stage :global(svg) {
+    width: 100%;
+    height: 100%;
+    max-height: 62vh;
+  }
+  .loading {
+    font: 500 0.8rem var(--font-mono);
+    color: #9d988c;
+  }
+  .layer-list {
+    margin: 0;
+    padding: 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    max-height: 72vh;
+    overflow: auto;
+  }
+  legend {
+    font: 500 0.7rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #9d988c;
+    padding: 0 0.3rem;
+  }
+  .layer-actions {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 0.4rem;
+  }
+  .layer-actions button {
+    flex: 1;
+    font: 500 0.72rem/1 var(--font-body);
+    padding: 0.4rem 0;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: transparent;
+    color: #d8d3c6;
+    cursor: pointer;
+  }
+  .layer-actions button:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .layer-list label {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 0.55rem;
+    align-items: center;
+    padding: 0.4rem 0.35rem;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .layer-list label:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .layer-list input {
+    grid-row: span 2;
+    accent-color: #e9e6df;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+  }
+  .swatch {
+    grid-row: span 2;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 3px;
+    background: var(--sw);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  }
+  .ln {
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+  .lf {
+    font: 0.68rem/1.2 var(--font-mono);
+    color: #8d887c;
+  }
+  .pcb-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 0.8rem 0.3rem 0.2rem;
+  }
+  .pcb-meta dt {
+    font: 500 0.66rem/1.3 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #8d887c;
+  }
+  .pcb-meta dd {
+    margin: 0;
+    font-size: 0.92rem;
+  }
+  @media (max-width: 760px) {
+    .layers {
+      grid-template-columns: 1fr;
+    }
+    .stage,
+    .layer-stage {
+      aspect-ratio: 4 / 3;
+    }
+    .pcb-tabs button {
+      padding: 0.55rem 0.65rem;
+    }
+  }
+</style>

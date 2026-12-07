@@ -1,0 +1,153 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site, url } from '../data/site';
+
+// Edit this page to tell your story. Keep it short: admissions readers skim.
+const skills = [
+  { group: 'Mechanical design', items: ['Onshape', 'Fusion 360', 'SolidWorks', 'GD&T basics', 'FDM 3D printing'] },
+  { group: 'Electronics', items: ['KiCad', 'Schematic capture', '2-layer PCB layout', 'SMD soldering', 'Oscilloscope & multimeter'] },
+  { group: 'Software', items: ['C / C++ (AVR, Arduino)', 'Python', 'Git', 'Embedded debugging'] },
+];
+---
+
+<Base title="About" description={`About ${site.name}: ${site.tagline}`}>
+  <div class="wrap page">
+    <header class="intro">
+      <p class="eyebrow">About</p>
+      <h1>Hi, I'm {site.name}.</h1>
+      <p class="lede">
+        I'm a student who likes to design physical things and then actually build them — modelling parts in CAD, laying out
+        circuit boards, and writing the firmware that ties them together.
+      </p>
+    </header>
+
+    <div class="grid">
+      <section class="prose" aria-labelledby="story">
+        <h2 id="story">What I do</h2>
+        <p>
+          Most of my projects start with a problem I run into — a motor that needs mounting, a robot that needs a sensor
+          board — and end with a part on my desk. I keep this site as a filing cabinet of that work: every project folder
+          contains the original CAD and PCB files, rendered so you can explore them in 3D right in the browser.
+        </p>
+        <p>
+          <em>Replace this text with your own story: what got you into engineering, what you want to study, and what you
+          are proudest of.</em>
+        </p>
+
+        <h2>Skills &amp; tools</h2>
+        <div class="skills">
+          {
+            skills.map((s) => (
+              <div>
+                <h3>{s.group}</h3>
+                <ul class="chips" role="list">
+                  {s.items.map((i) => (
+                    <li class="chip">{i}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <aside class="card" aria-labelledby="contact-h">
+        <h2 id="contact-h">Get in touch</h2>
+        <p class="muted">{site.location}</p>
+        <ul class="contact" role="list">
+          <li><a href={`mailto:${site.email}`}><Icon name="mail" /> {site.email}</a></li>
+          <li><a href={site.github} target="_blank" rel="me noopener"><Icon name="github" /> GitHub</a></li>
+          <li><a href={site.linkedin} target="_blank" rel="me noopener"><Icon name="linkedin" /> LinkedIn</a></li>
+        </ul>
+        <a class="btn" href={url(site.resume)} download><Icon name="download" /> Download résumé (PDF)</a>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .lede {
+    font-size: clamp(1.1rem, 2vw, 1.3rem);
+    color: var(--ink-2);
+    max-width: 58ch;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 20rem;
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: 2.5rem;
+    align-items: start;
+  }
+  .skills {
+    display: grid;
+    gap: 1.2rem;
+  }
+  .skills h3 {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .chips li::marker {
+    content: none;
+  }
+  .chips li {
+    margin: 0;
+  }
+  .card {
+    position: sticky;
+    top: 90px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 6px solid #e9c46a;
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .card h2 {
+    font-size: 1.4rem;
+    margin-bottom: 0.2rem;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .contact {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.4rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 500;
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .contact a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .card {
+      position: static;
+    }
+  }
+</style>

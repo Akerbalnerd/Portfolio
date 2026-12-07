@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../data/site';
+---
+
+<Base title="Not found">
+  <div class="wrap nf">
+    <p class="eyebrow">Error 404</p>
+    <h1>This folder seems to be misfiled.</h1>
+    <p>The page you were looking for isn't in the cabinet.</p>
+    <a class="btn" href={url()}>Back to all projects</a>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    padding: clamp(4rem, 12vw, 8rem) 0;
+    max-width: 40rem;
+  }
+  .nf p {
+    color: var(--ink-2);
+    margin-bottom: 1.6rem;
+  }
+</style>

@@ -1,0 +1,175 @@
+---
+import { url } from '../data/site';
+
+interface Props {
+  src: string;
+  label: string;
+  /** Show a darker stage (good for PCBs). */
+  dark?: boolean;
+}
+const { src, label, dark = false } = Astro.props;
+---
+
+<div class:list={['mv', { dark }]} data-model-viewer data-src={url(src)} data-state="idle" role="group" aria-label={`Interactive 3D view: ${label}`} tabindex="0">
+  <div class="mv-canvas"></div>
+  <div class="mv-status" aria-live="polite">
+    <span class="mv-progress"><span></span></span>
+    <span class="mv-loading">Loading 3D model…</span>
+    <span class="mv-error"></span>
+  </div>
+  <div class="mv-tools" role="toolbar" aria-label="3D view controls">
+    <button type="button" data-act="reset" title="Reset view (R)">Reset</button>
+    <button type="button" data-act="edges" aria-pressed="true" title="Toggle edge lines">Edges</button>
+    <button type="button" data-act="wire" aria-pressed="false" title="Toggle wireframe">Wireframe</button>
+    <button type="button" data-act="full" title="Fullscreen">⤢<span class="visually-hidden">Fullscreen</span></button>
+  </div>
+  <p class="mv-hint" aria-hidden="true">Drag to rotate · Scroll to zoom · Right-drag to pan</p>
+</div>
+
+<script>
+  import '../scripts/model-viewer';
+</script>
+
+<style>
+  .mv {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    min-height: 280px;
+    max-height: 72vh;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 40%, #ffffff 0%, #ece7dc 75%),
+      #ece7dc;
+    outline-offset: 2px;
+  }
+  .mv.dark {
+    background: radial-gradient(ellipse at 50% 35%, #3b3e46 0%, #1d1f24 80%);
+    color: #e9e6df;
+  }
+  .mv:fullscreen {
+    max-height: none;
+    border-radius: 0;
+  }
+  .mv-canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .mv-canvas :global(canvas) {
+    width: 100% !important;
+    height: 100% !important;
+    touch-action: none;
+    cursor: grab;
+  }
+  .mv-canvas :global(canvas:active) {
+    cursor: grabbing;
+  }
+  .mv-status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.7rem;
+    pointer-events: none;
+    font: 500 0.8rem/1.3 var(--font-mono);
+    color: var(--muted);
+  }
+  .mv.dark .mv-status {
+    color: #b9b4a8;
+  }
+  .mv-progress {
+    width: 140px;
+    height: 3px;
+    border-radius: 2px;
+    background: color-mix(in srgb, currentColor 22%, transparent);
+    overflow: hidden;
+  }
+  .mv-progress span {
+    display: block;
+    height: 100%;
+    width: calc(var(--p, 0.08) * 100%);
+    background: var(--project, var(--accent));
+    transition: width 0.2s;
+  }
+  .mv-error,
+  .mv-loading {
+    display: none;
+  }
+  .mv[data-state='loading'] .mv-loading,
+  .mv[data-state='idle'] .mv-loading {
+    display: block;
+  }
+  .mv[data-state='error'] .mv-error {
+    display: block;
+  }
+  .mv[data-state='ready'] .mv-status,
+  .mv[data-state='error'] .mv-progress {
+    display: none;
+  }
+  .mv-tools {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    display: flex;
+    gap: 0.3rem;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .mv[data-state='ready'] .mv-tools {
+    opacity: 1;
+  }
+  .mv-tools button {
+    font: 500 0.74rem/1 var(--font-body);
+    padding: 0.45rem 0.65rem;
+    border-radius: 7px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(6px);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .mv-tools button[aria-pressed='true'] {
+    background: var(--ink);
+    color: #fff;
+  }
+  .mv-tools button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .mv.dark .mv-tools button {
+    background: rgba(40, 42, 48, 0.85);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #e9e6df;
+  }
+  .mv.dark .mv-tools button[aria-pressed='true'] {
+    background: #e9e6df;
+    color: #1c1b19;
+  }
+  .mv-hint {
+    position: absolute;
+    left: 0.9rem;
+    bottom: 0.6rem;
+    margin: 0;
+    font: 500 0.7rem/1 var(--font-mono);
+    color: var(--muted);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .mv.dark .mv-hint {
+    color: #9d988c;
+  }
+  .mv[data-state='ready'] .mv-hint {
+    opacity: 0.85;
+  }
+  @media (max-width: 600px) {
+    .mv {
+      aspect-ratio: 1 / 1;
+    }
+    .mv-hint {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,548 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { url } from '../data/site';
+import { getAssets, getCover, projectTags, formatDate, inkFor, type Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const tabSlots = 4;
+
+const items = projects.map((p, i) => {
+  const assets = getAssets(p.id);
+  const boards = assets.pcb.length;
+  const models = assets.cad.length;
+  return {
+    p,
+    i,
+    tags: projectTags(p),
+    cover: getCover(p),
+    ink: inkFor(p.data.color),
+    slot: i % tabSlots,
+    counts: [
+      models ? `${models} CAD model${models > 1 ? 's' : ''}` : null,
+      boards ? `${boards} PCB${boards > 1 ? 's' : ''}` : null,
+    ].filter(Boolean) as string[],
+  };
+});
+const allTags = [...new Set(items.flatMap((x) => x.tags))].sort((a, b) => {
+  const pri = ['CAD', 'PCB'];
+  const ai = pri.indexOf(a), bi = pri.indexOf(b);
+  if (ai !== -1 || bi !== -1) return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  return a.localeCompare(b);
+});
+---
+
+<section class="cabinet-wrap" aria-labelledby="cabinet-heading">
+  <div class="cabinet-head">
+    <h2 id="cabinet-heading">Project files</h2>
+    <div class="filters" role="group" aria-label="Filter projects by tag">
+      <button type="button" class="filter" aria-pressed="true" data-tag="">All <span class="n">{items.length}</span></button>
+      {
+        allTags.map((t) => (
+          <button type="button" class="filter" aria-pressed="false" data-tag={t}>
+            {t} <span class="n">{items.filter((x) => x.tags.includes(t)).length}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="drawer" data-cabinet>
+    <div class="drawer-label" aria-hidden="true">
+      <span>Engineering · {items.length} files</span>
+    </div>
+    <ol class="folders" role="list">
+      {
+        items.map(({ p, i, tags, cover, ink, slot, counts }) => (
+          <li
+            class="folder"
+            data-tags={tags.join('|')}
+            data-open={i === 0 ? 'true' : 'false'}
+            style={`--c:${p.data.color};--ink-on:${ink};--slot:${slot};--i:${i}`}
+          >
+            <h3 class="tab-h">
+              <button
+                type="button"
+                class="tab"
+                id={`tab-${p.id}`}
+                aria-expanded={i === 0 ? 'true' : 'false'}
+                aria-controls={`panel-${p.id}`}
+              >
+                <span class="tab-no">{String(i + 1).padStart(2, '0')}</span>
+                <span class="tab-title">{p.data.title}</span>
+              </button>
+            </h3>
+            <div class="edge" aria-hidden="true">
+              <span class="edge-title">{p.data.title}</span>
+              <span class="edge-meta">{formatDate(p.data.date, { year: 'numeric', month: 'short' })}</span>
+            </div>
+            <div class="panel" id={`panel-${p.id}`} role="region" aria-labelledby={`tab-${p.id}`}>
+              <div class="panel-inner">
+                <div class="sheet">
+                  <div class="sheet-text">
+                    <p class="eyebrow">
+                      {formatDate(p.data.date)}
+                      {p.data.status && <> · {p.data.status}</>}
+                    </p>
+                    <p class="sheet-title">{p.data.title}</p>
+                    <p class="summary">{p.data.summary}</p>
+                    <ul class="tags" aria-label="Tags">
+                      {tags.map((t) => (
+                        <li class="chip">{t}</li>
+                      ))}
+                    </ul>
+                    {counts.length > 0 && <p class="counts">{counts.join(' · ')} · interactive 3D</p>}
+                    <a class="btn open" href={url(`projects/${p.id}/`)}>
+                      Open project <Icon name="arrow-right" />
+                    </a>
+                  </div>
+                  {cover && (
+                    <a class="cover" href={url(`projects/${p.id}/`)} tabindex="-1" aria-hidden="true">
+                      <Image
+                        src={cover.image}
+                        alt=""
+                        widths={[360, 560, 820]}
+                        sizes="(max-width: 760px) 90vw, 420px"
+                        loading={i < 2 ? 'eager' : 'lazy'}
+                      />
+                      <span class="clip" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="empty" hidden>No projects match that tag.</p>
+    <div class="drawer-controls">
+      <button type="button" class="nav-btn" data-prev aria-label="Previous project"><Icon name="arrow-left" /></button>
+      <span class="counter" aria-live="polite"><span data-current>1</span> / <span data-total>{items.length}</span></span>
+      <button type="button" class="nav-btn" data-next aria-label="Next project"><Icon name="arrow-right" /></button>
+      <span class="hint">Use ↑ ↓ to flip through folders</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  function init(root: HTMLElement) {
+    const folders = [...root.querySelectorAll<HTMLLIElement>('.folder')];
+    const filters = [...document.querySelectorAll<HTMLButtonElement>('.filters .filter')];
+    const cur = root.querySelector<HTMLElement>('[data-current]')!;
+    const tot = root.querySelector<HTMLElement>('[data-total]')!;
+    const empty = root.querySelector<HTMLElement>('.empty')!;
+
+    const visible = () => folders.filter((f) => !f.hidden);
+    const tabOf = (f: HTMLElement) => f.querySelector<HTMLButtonElement>('.tab')!;
+
+    function open(target: HTMLLIElement | undefined, focus = false) {
+      for (const f of folders) {
+        const on = f === target;
+        f.dataset.open = String(on);
+        tabOf(f).setAttribute('aria-expanded', String(on));
+      }
+      const vis = visible();
+      cur.textContent = target ? String(vis.indexOf(target) + 1) : '0';
+      tot.textContent = String(vis.length);
+      if (target && focus) tabOf(target).focus();
+    }
+    const current = () => folders.find((f) => f.dataset.open === 'true' && !f.hidden);
+    function step(d: number, focus = true) {
+      const vis = visible();
+      if (!vis.length) return;
+      const idx = vis.indexOf(current()!);
+      open(vis[(idx + d + vis.length) % vis.length], focus);
+    }
+
+    folders.forEach((f) => {
+      const tab = tabOf(f);
+      tab.addEventListener('click', () => open(f));
+      f.querySelector('.edge')!.addEventListener('click', () => open(f, true));
+      tab.addEventListener('keydown', (e) => {
+        const vis = visible();
+        const k = e.key;
+        let next: HTMLLIElement | undefined;
+        const idx = vis.indexOf(f);
+        if (k === 'ArrowDown' || k === 'ArrowRight') next = vis[(idx + 1) % vis.length];
+        else if (k === 'ArrowUp' || k === 'ArrowLeft') next = vis[(idx - 1 + vis.length) % vis.length];
+        else if (k === 'Home') next = vis[0];
+        else if (k === 'End') next = vis[vis.length - 1];
+        if (next) {
+          e.preventDefault();
+          open(next, true);
+        }
+      });
+    });
+    root.querySelector('[data-prev]')!.addEventListener('click', () => step(-1, false));
+    root.querySelector('[data-next]')!.addEventListener('click', () => step(1, false));
+
+    function applyFilter(tag: string) {
+      filters.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tag ?? '') === tag)));
+      for (const f of folders) f.hidden = !!tag && !(f.dataset.tags ?? '').split('|').includes(tag);
+      const vis = visible();
+      empty.hidden = vis.length > 0;
+      // re-stagger tabs among the visible folders
+      vis.forEach((f, i) => f.style.setProperty('--slot', String(i % 4)));
+      open(vis.includes(current()!) ? current() : vis[0]);
+      const u = new URL(location.href);
+      if (tag) u.searchParams.set('tag', tag);
+      else u.searchParams.delete('tag');
+      history.replaceState(null, '', u);
+    }
+    filters.forEach((b) => b.addEventListener('click', () => applyFilter(b.dataset.tag ?? '')));
+
+    const initial = new URL(location.href).searchParams.get('tag');
+    if (initial && filters.some((b) => b.dataset.tag === initial)) applyFilter(initial);
+    root.classList.add('ready');
+  }
+  document.querySelectorAll<HTMLElement>('[data-cabinet]').forEach(init);
+</script>
+
+<style>
+  .cabinet-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1.4rem;
+  }
+  .cabinet-head h2 {
+    margin: 0;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .filter {
+    font: 500 0.86rem/1 var(--font-body);
+    padding: 0.55rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--card);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .filter .n {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    opacity: 0.6;
+    margin-left: 0.2rem;
+  }
+  .filter:hover {
+    border-color: var(--ink);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  /* ---------- Drawer ---------- */
+  .drawer {
+    position: relative;
+    padding: 2.6rem clamp(0.75rem, 3vw, 2.2rem) 1.2rem;
+    border-radius: 18px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%),
+      linear-gradient(90deg, var(--steel) 0, var(--steel-2) 50%, var(--steel) 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.08),
+      inset 0 -14px 30px rgba(0, 0, 0, 0.35),
+      0 30px 60px -30px rgba(20, 15, 5, 0.55);
+  }
+  .drawer-label {
+    position: absolute;
+    top: 0.75rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.2rem 0.9rem;
+    border-radius: 4px;
+    background: linear-gradient(#e4dccb, #cfc5b0);
+    box-shadow: inset 0 0 0 2px #a59b86, 0 1px 0 rgba(255, 255, 255, 0.15);
+    font: 500 0.64rem/1.4 var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #4a4436;
+    white-space: nowrap;
+  }
+
+  .folders {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  .folder {
+    --tab-w: clamp(9rem, 26%, 15rem);
+    --tab-h: 2.35rem;
+    position: relative;
+    margin-top: calc(var(--tab-h) * -0.15);
+    padding-top: var(--tab-h);
+    filter: drop-shadow(0 -2px 3px rgba(0, 0, 0, 0.18));
+  }
+  .folder:first-child {
+    margin-top: 0;
+  }
+  .folder[hidden] {
+    display: none;
+  }
+
+  .tab-h {
+    margin: 0;
+    font: inherit;
+    position: absolute;
+    top: 0;
+    left: calc(var(--slot) * (100% - var(--tab-w)) / 3);
+    width: var(--tab-w);
+    height: calc(var(--tab-h) + 2px);
+    transition: left 0.45s var(--ease);
+  }
+  .tab {
+    all: unset;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0 0.9rem;
+    border-radius: 10px 10px 0 0;
+    background: var(--c);
+    color: var(--ink-on);
+    cursor: pointer;
+    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+    padding-inline: 1.3rem;
+    transition: filter 0.2s;
+  }
+  .tab:hover {
+    filter: brightness(1.07);
+  }
+  .tab:focus-visible {
+    outline: none;
+    filter: brightness(1.12);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 2px;
+  }
+  .tab-no {
+    font: 500 0.7rem/1 var(--font-mono);
+    opacity: 0.75;
+  }
+  .tab-title {
+    font-weight: 600;
+    font-size: 0.86rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* closed folder edge */
+  .edge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 1.1rem 0.75rem;
+    background: var(--c);
+    color: var(--ink-on);
+    border-radius: 0 8px 0 0;
+    cursor: pointer;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 60%);
+  }
+  .edge-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 560;
+  }
+  .edge-meta {
+    font: 500 0.72rem/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    background: var(--c);
+    transition: grid-template-rows 0.55s var(--ease);
+  }
+  .panel-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .folder[data-open='true'] .panel {
+    grid-template-rows: 1fr;
+  }
+  .folder[data-open='true'] .edge {
+    padding-bottom: 0.35rem;
+  }
+  .folder[data-open='true'] .edge-title {
+    opacity: 0;
+  }
+  .edge-title {
+    transition: opacity 0.3s;
+  }
+  .folder:not([data-open='true']) .panel-inner {
+    visibility: hidden;
+    transition: visibility 0s 0.55s;
+  }
+  .folder:last-child .panel,
+  .folder:last-child .edge {
+    border-radius: 0 0 8px 8px;
+  }
+  .folder:last-child .edge {
+    border-radius: 0 8px 8px 8px;
+  }
+  .folder:last-child[data-open='true'] .edge {
+    border-radius: 0 8px 0 0;
+  }
+
+  /* the paper inside the folder */
+  .sheet {
+    margin: 0.5rem 0.8rem 1rem;
+    padding: clamp(1.1rem, 3vw, 2rem);
+    background: var(--card);
+    border-radius: 6px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 8px 18px -10px rgba(0, 0, 0, 0.45);
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(1.2rem, 3vw, 2.4rem);
+    align-items: center;
+    translate: 0 14px;
+    opacity: 0;
+    transition: translate 0.6s var(--ease) 0.08s, opacity 0.4s ease 0.08s;
+    background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(60, 90, 160, 0.06) 31px 32px);
+  }
+  .folder[data-open='true'] .sheet {
+    translate: 0 0;
+    opacity: 1;
+  }
+  .sheet-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 560;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin: 0.2rem 0 0.7rem;
+  }
+  .summary {
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.9rem;
+  }
+  .counts {
+    font: 500 0.78rem/1.4 var(--font-mono);
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+  .open {
+    background: var(--ink);
+  }
+  .cover {
+    position: relative;
+    display: block;
+    rotate: 1.6deg;
+    transition: rotate 0.4s var(--ease);
+  }
+  .cover:hover {
+    rotate: 0deg;
+  }
+  .cover img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 3px;
+    border: 7px solid #fff;
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
+  }
+  .clip {
+    position: absolute;
+    top: -12px;
+    left: 18%;
+    width: 16px;
+    height: 46px;
+    border: 3px solid #9aa0a8;
+    border-radius: 8px;
+    border-bottom-color: transparent;
+  }
+
+  .empty {
+    color: #d8d3c6;
+    text-align: center;
+    padding: 2rem 0;
+  }
+  .drawer-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1.1rem;
+    color: #d8d3c6;
+  }
+  .nav-btn {
+    all: unset;
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .nav-btn:focus-visible {
+    outline: 3px solid #8fb4ff;
+    outline-offset: 2px;
+  }
+  .counter {
+    font: 500 0.82rem/1 var(--font-mono);
+    min-width: 3.5rem;
+    text-align: center;
+  }
+  .hint {
+    margin-left: auto;
+    font-size: 0.78rem;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 760px) {
+    .folder {
+      --tab-w: 62%;
+    }
+    .tab-h {
+      left: calc(var(--slot) * (100% - var(--tab-w)) / 3);
+    }
+    .sheet {
+      grid-template-columns: 1fr;
+      margin-inline: 0.4rem;
+    }
+    .cover {
+      order: -1;
+    }
+    .hint {
+      display: none;
+    }
+    .edge-meta {
+      display: none;
+    }
+  }
+</style>

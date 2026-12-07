@@ -1,0 +1,135 @@
+---
+import { site, url } from '../data/site';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const home = url().replace(/\/+$/, '') || '/';
+const links = [
+  { href: url(), label: 'Projects', active: path === home || path.startsWith(url('projects').replace(/\/$/, '')) },
+  { href: url('about/'), label: 'About', active: path.startsWith(url('about').replace(/\/$/, '')) },
+  { href: url('resume/'), label: 'Résumé', active: path.startsWith(url('resume').replace(/\/$/, '')) },
+];
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={url()} aria-label={`${site.name} — home`}>
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30">
+          <rect x="2" y="9" width="28" height="20" rx="3" fill="#e9c46a" />
+          <path d="M2 12a3 3 0 0 1 3-3h7l2.5-3H27a3 3 0 0 1 3 3v3z" fill="#d9a441" />
+          <rect x="5" y="14" width="22" height="2" rx="1" fill="#1c1b19" opacity=".18" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">{site.name}</span>
+        <span class="brand-sub">Engineering</span>
+      </span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={l.active ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="contact-link">
+          <a href={`mailto:${site.email}`} class="pill">Contact</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 64px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.12rem;
+    letter-spacing: -0.01em;
+  }
+  .brand-sub {
+    font: 500 0.64rem/1.3 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+  nav ul {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: block;
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.93rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: background 0.2s, color 0.2s;
+  }
+  nav a:hover {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    color: var(--ink);
+  }
+  nav a[aria-current='page'] {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  nav a.pill {
+    margin-left: 0.4rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    color: var(--ink);
+    padding: 0.4rem 0.95rem;
+  }
+  nav a.pill:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  @media (max-width: 560px) {
+    .brand-sub {
+      display: none;
+    }
+    .contact-link {
+      display: none;
+    }
+    nav a {
+      padding: 0.45rem 0.55rem;
+    }
+  }
+</style>
