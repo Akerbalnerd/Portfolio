@@ -27,7 +27,7 @@ deploys it to GitHub Pages. Visitors' browsers never have to parse a STEP file.
 
    ```
    projects/my-project-slug/
-   ├── index.md        ← write-up + front-matter (starts as draft: true)
+   ├── index.md        ← write-up + front-matter (published on push; `draft: true` hides it)
    ├── cad/            ← .step / .stp files, one 3D viewer each
    ├── pcb/            ← PCB STEP + Gerbers (see below)
    └── photos/         ← .jpg / .png / .webp / .avif photos
@@ -46,13 +46,13 @@ deploys it to GitHub Pages. Visitors' browsers never have to parse a STEP file.
    | `tags`     |   | `[PCB, CAD, Software]`. These become the filter chips on the home page. |
    | `role`, `status`, `duration` | | Short text shown in the project's fact sheet. |
    | `tools`    |   | `[Onshape, KiCad]`. Names matching `skills` in `site.ts` are linked from the About page. |
-   | `cover`    |   | File name in `photos/` used on the folder. Defaults to the first photo. |
+   | `cover`    |   | File name in `photos/` used on the folder. Defaults to the first photo. A name that doesn't match a photo fails the build (capitalisation and `.jpg`/`.jpeg` differences only warn). |
    | `photos`   |   | List of `{ file, caption, alt }` to order and caption photos. Unlisted photos still appear afterwards. |
    | `labels`   |   | Friendly names for files or boards: `{ "motor-mount.step": "Motor Mount", "main-board": "Main board" }` |
    | `links`    |   | `[{ label: "Source code", url: "https://github.com/..." }]` |
    | `order`    |   | Lower numbers come first. Projects without one are sorted newest first. |
    | `featured` |   | `true` to highlight. |
-   | `draft`    |   | `true` hides the project from the site. Set it to `false` to publish. |
+   | `draft`    |   | `true` hides the project from the live site (it still shows in `npm run dev`). Defaults to `false`. |
 
    Below the front-matter, write the project summary in Markdown (headings, lists, images, code, quotes).
 
@@ -163,8 +163,8 @@ into view.
 ## Sample content
 
 The three sample projects (`attiny-blinky-board`, `nema17-motor-mount`, `line-following-robot`) are
-generated, permissively-usable placeholders that demonstrate every viewer. Delete them when you add your own.
-The generators live in `scripts/samples/`. The STEP generator needs Python with
+generated, permissively-usable placeholders that demonstrate every viewer. They have been removed from
+`projects/`. To recreate them for testing, run the generators in `scripts/samples/`. The STEP generator needs Python with
 [CadQuery](https://cadquery.readthedocs.io) (`pip install cadquery`):
 
 ```bash

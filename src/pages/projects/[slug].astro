@@ -91,7 +91,7 @@ const facts = [
                     <div><dt>Bodies</dt><dd>{m.parts}</dd></div>
                     <div><dt>Triangles</dt><dd>{m.triangles.toLocaleString('en-US')}</dd></div>
                   </dl>
-                  <a class="btn ghost small" href={url(m.download)} download>
+                  <a class="btn ghost small" href={url(m.download)} download={m.name}>
                     <Icon name="download" size={15} /> {m.name} <span class="size">{formatBytes(m.stepBytes)}</span>
                   </a>
                 </div>

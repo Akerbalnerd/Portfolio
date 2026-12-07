@@ -41,6 +41,9 @@ const hash = (...parts) => {
 };
 const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
 const ls = (d) => (isDir(d) ? readdirSync(d).filter((f) => !f.startsWith('.')).sort() : []);
+/** URL-safe file name stem: "Part Studio 1 (1)" -> "part-studio-1-1". */
+const safeName = (name) =>
+  name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'file';
 const humanize = (name) =>
   basename(name, extname(name)).replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -189,14 +192,15 @@ async function convertStep(file, outDir, relBase) {
     writeFileSync(cachedMeta, JSON.stringify(meta));
     log('STEP->GLB', relative(ROOT, file), `${(buf.length / 1024).toFixed(0)}kB -> ${(glb.length / 1024).toFixed(0)}kB`, `${Date.now() - t}ms`);
   }
-  const stem = basename(file, extname(file));
+  const stem = safeName(basename(file, extname(file)));
+  const stepOut = `${stem}${extname(file).toLowerCase()}`;
   copyFileSync(cachedGlb, join(outDir, `${stem}.${key.slice(0, 8)}.glb`));
-  copyFileSync(file, join(outDir, basename(file)));
+  copyFileSync(file, join(outDir, stepOut));
   return {
     name: basename(file),
     title: humanize(file),
     glb: `${relBase}/${stem}.${key.slice(0, 8)}.glb`,
-    download: `${relBase}/${basename(file)}`,
+    download: `${relBase}/${stepOut}`,
     stepBytes: buf.length,
     ...meta,
   };
@@ -320,19 +324,20 @@ async function processBoard(dir, name, outDir, relBase) {
       .filter(([n, d]) => d.length && !n.endsWith('/') && !n.startsWith('__MACOSX'))
       .map(([n, d]) => ({ name: basename(n), data: d }))
       .filter((f) => !f.name.startsWith('.'));
-    copyFileSync(join(dir, zip), join(outDir, zip));
-    download = `${relBase}/${zip}`;
+    const zout = `${safeName(basename(zip, extname(zip)))}.zip`;
+    copyFileSync(join(dir, zip), join(outDir, zout));
+    download = `${relBase}/${zout}`;
   } else {
     const gdir = isDir(join(dir, 'gerbers')) ? join(dir, 'gerbers') : dir;
     gerberFiles = collectGerbers(gdir);
     if (gerberFiles.length) {
-      const zname = `${name}-gerbers.zip`;
+      const zname = `${safeName(name)}-gerbers.zip`;
       writeFileSync(join(outDir, zname), zipSync(Object.fromEntries(gerberFiles.map((f) => [f.name, new Uint8Array(f.data)])), { mtime: new Date('2020-01-01') }));
       download = `${relBase}/${zname}`;
     }
   }
   if (gerberFiles.length) {
-    board.gerber = await convertGerberSet(relative(ROOT, dir), gerberFiles, outDir, relBase, name);
+    board.gerber = await convertGerberSet(relative(ROOT, dir), gerberFiles, outDir, relBase, safeName(name));
     board.gerber.download = download;
     board.gerber.fileCount = gerberFiles.length;
   }

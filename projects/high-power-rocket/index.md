@@ -8,9 +8,9 @@ role: Solo project
 status: Launched! 
 duration: 3 weeks
 tools: [OpenRocket, Onshape]
-cover: ReadyToGo.jpg
+cover: ReadyToGo.jpeg
 photos: []
-draft: true
+draft: false
 ---
 
 ## Overview

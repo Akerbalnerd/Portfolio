@@ -147,8 +147,13 @@ npm run new-project -- robot-arm "Robot Arm"
 ```
 
 This creates the folder structure above with a starter `index.md` and a random folder colour.
-The project starts as a **draft**, so it won't appear on the live site until you change `draft: true` to
-`draft: false`.
+It is published as soon as you push. To keep a project hidden while you work on it, set `draft: true`.
+
+> ⚠️ **`draft: true` hides the project from the live site**, even though it still shows in `npm run dev`.
+> If a pushed project doesn't appear, check this first.
+
+The empty `.gitkeep` files inside `cad/`, `pcb/` and `photos/` only exist so Git keeps the empty folders.
+You can leave them or delete them. Delete any folder you don't need.
 
 **Option B: by hand.** Make a new folder in `projects/`. Copy an existing project's `index.md` into it and
 edit it. Create the `cad/`, `pcb/` and `photos/` folders you need.
@@ -193,7 +198,7 @@ draft: false
 | `tags` | no | Filter chips in the 2D view, e.g. `[CAD, PCB, Software]`. `CAD` and `PCB` are added automatically when the folder contains those files. |
 | `role`, `status`, `duration` | no | Short facts shown at the top of the project page. |
 | `tools` | no | Software and equipment used. Names that match your `skills` link from the About page. |
-| `cover` | no | Which photo (file name in `photos/`) to show on the folder. Defaults to the first photo. |
+| `cover` | no | Which photo (file name in `photos/`) to show on the folder. Defaults to the first photo. Must match a real file name **including the extension**: `ReadyToGo.jpeg` is not `ReadyToGo.jpg`. |
 | `photos` | no | Order, captions and alt text (a description for screen readers) for photos. Photos you don't list still appear afterwards. |
 | `labels` | no | Friendlier names for CAD files or PCB board folders. Without one, the file name is used. |
 | `links` | no | Extra buttons, e.g. source code or a video. |
@@ -235,7 +240,9 @@ Keep it short and concrete. Admissions readers skim, so headings and short parag
 
 ### CAD models: `cad/`
 
-Put one or more `.step` / `.stp` files in `cad/`. Each file gets its own interactive 3D viewer, with
+Put one or more `.step` / `.stp` files in `cad/`. Any file name works, even Onshape's default
+`Part Studio 1 (1).step`, but give it a friendly name with `labels:` (e.g. `"Part Studio 1 (1).step": Airframe`)
+or rename the file. Each file gets its own interactive 3D viewer, with
 rotate, zoom, edges, wireframe, fullscreen and a download button. They are converted to a lightweight web
 format automatically when the site builds.
 
@@ -332,15 +339,11 @@ To hide it without deleting, set `draft: true` instead.
 
 ## 6. Removing the sample projects
 
-The site ships with three made-up sample projects that show every viewer working:
+✅ **Already done.** The site originally shipped with three made-up sample projects
+(`attiny-blinky-board`, `nema17-motor-mount`, `line-following-robot`), and they have been deleted.
 
-- `projects/attiny-blinky-board/`
-- `projects/nema17-motor-mount/`
-- `projects/line-following-robot/`
-
-Once you have added at least one real project, delete these three folders and publish. Nothing else needs
-to change. Alternatively, set `draft: true` in each sample's `index.md` to hide it while you work on your
-own projects.
+If sample projects ever reappear (for example after re-running the generators in `scripts/samples/`),
+delete their folders in `projects/` and publish. Nothing else needs to change.
 
 ---
 
@@ -446,14 +449,33 @@ domain in Settings → Pages. The site adjusts its links automatically.
 
 ## 11. Troubleshooting
 
+### My project doesn't show up
+
+Work through these in order:
+
+1. **`draft: true`?** Open the project's `index.md`. If it says `draft: true`, change it to `draft: false`,
+   save, commit and push. Drafts appear in `npm run dev` but **never** on the live site. The deploy log
+   says `skipped because it has "draft: true"` when this happens.
+2. **Did the deploy succeed?** Check the Actions tab (section 8). A ❌ means the site wasn't updated. Open
+   the run and read the red step.
+3. **Is the file named exactly `index.md`** and directly inside `projects/<your-project>/`, not inside
+   another subfolder?
+4. **Is the cover or a listed photo misspelled?** `cover:` and `photos: - file:` must match a file in
+   `photos/` exactly, including `.jpg` vs `.jpeg`. A name that matches nothing stops the build with an
+   error like `cover "X.jpg" was not found … Available: …`. That error lists the real names to copy from.
+   Small differences in capitalisation or `.jpg`/`.jpeg` are accepted with a warning.
+5. **Old page cached?** Force-refresh (<kbd>Ctrl/Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>).
+
+### Other problems
+
 | Problem | Fix |
 |---|---|
 | Deploy ❌ with an error naming an `index.md` field, e.g. `title` or `date` | A required field is missing or badly formatted. `title`, `date` (`YYYY-MM-DD`) and `summary` must exist. Text containing a `:` must be in quotes. Lists use `[A, B]`. |
 | *"YAMLException"* / *"bad indentation"* | Front-matter uses spaces, not tabs, and nested lines (like `- file:` under `photos:`) must line up exactly. Compare with a sample project. |
-| My project doesn't appear on the live site | Check that it has `draft: false` (or no `draft` line). Check that the folder contains `index.md` (exactly that name, lowercase). Check that the deploy succeeded. |
 | 3D viewer says *"Could not load this model"*, or a model is missing | Make sure the file ends in `.step` or `.stp` and is in `cad/` or `pcb/`. Re-export from Onshape/KiCad. Very complex assemblies can fail to convert; try exporting fewer parts. The Actions log shows `[assets] FAILED …` with the file name. |
 | Gerber viewer is blank or the board has no outline | Make sure `Edge.Cuts` was included in the Gerber plot, and that the zip contains the Gerber files directly (not a zip inside a zip). |
 | Photo missing | HEIC isn't supported, so convert it to JPEG. Make sure it's inside `photos/`. |
+| Build ❌ with *"cover … was not found"* or *"photos[].file … was not found"* | The name in `index.md` doesn't match a file in `photos/`. Copy the exact name from the *Available:* list in the error. |
 | `npm run dev` says *"command not found"* or fails | Install Node 20+ and run `npm install` in the project folder first. |
 | `git push` is rejected (*"fetch first"*) | Someone (or an edit on github.com) changed the repo. Run `git pull`, then `git push` again. In VS Code, use **Sync Changes**. |
 | Site shows the old version | Wait for the Actions run to finish, then force-refresh. |

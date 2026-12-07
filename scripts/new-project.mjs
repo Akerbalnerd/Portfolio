@@ -36,7 +36,8 @@ duration: 2 weeks
 tools: []
 # cover: hero.jpg
 photos: []
-draft: true
+# draft: true hides this project from the live site (it still shows in `npm run dev`).
+draft: false
 ---
 
 ## Overview
@@ -51,7 +52,7 @@ Key decisions, constraints and trade-offs.
 `,
 );
 console.log(`Created ${dir}/
-  index.md   ← edit the write-up (it is a draft until you remove "draft: true")
+  index.md   ← edit the write-up (it is published on push; set "draft: true" to hide it)
   cad/       ← put .step / .stp files here
   pcb/       ← put the board .step and the Gerbers (a .zip, or a gerbers/ folder) here
   photos/    ← put .jpg / .png / .webp photos here`);
