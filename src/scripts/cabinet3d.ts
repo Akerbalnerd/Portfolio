@@ -530,6 +530,71 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
   }
 
   /* ---------------------------------------------------------------- */
+  /* Desk cards on top of the cabinet (About, Résumé)                   */
+  /* Each card is mirrored by a real <a> overlaid on its screen footprint */
+  /* ---------------------------------------------------------------- */
+  const CARD_W = 1.15, CARD_H = 0.52, CARD_TILT = -0.32;
+  const deskLinks = [...root.querySelectorAll('[data-desk-link]')];
+  const deskCards = deskLinks.map((a, k) => {
+    const accent = a.dataset.color || '#dca33a';
+    const g = new THREE.Group();
+    const x = (k - (deskLinks.length - 1) / 2) * 2.5;
+    g.position.set(x, CAB_TOP, -3.05);
+    g.rotation.y = -x * 0.05;
+    const pivot = new THREE.Group();
+    pivot.rotation.x = CARD_TILT;
+    g.add(pivot);
+    const body = box(CARD_W, CARD_H, 0.03, new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.85 }), 0, CARD_H / 2, 0, 0.008);
+    pivot.add(body);
+    const face = new THREE.Mesh(
+      new THREE.PlaneGeometry(CARD_W - 0.02, CARD_H - 0.02),
+      new THREE.MeshStandardMaterial({
+        roughness: 0.85,
+        map: canvasTex(576, 260, (ctx, w, h) => {
+          ctx.fillStyle = '#f6f1e6'; ctx.fillRect(0, 0, w, h);
+          paperGrain(ctx, w, h, 50 + k);
+          ctx.fillStyle = accent; ctx.fillRect(0, 0, 16, h);
+          ctx.fillStyle = '#6f665a'; ctx.font = `600 30px ${MONO}`; ctx.textBaseline = 'alphabetic';
+          ctx.fillText((a.dataset.sub || '').toUpperCase(), 52, 84);
+          ctx.fillStyle = '#211e1a';
+          ctx.fillText(fitText(ctx, a.dataset.label || '', w - 110, 600, 76, 40, SERIF), 50, 168);
+          ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(52, 206); ctx.lineTo(w - 52, 206); ctx.stroke();
+          ctx.fillStyle = accent; ctx.font = `600 34px ${SANS}`; ctx.textAlign = 'right';
+          ctx.fillText('→', w - 50, 168);
+        }),
+      }),
+    );
+    face.position.set(0, CARD_H / 2, 0.017);
+    pivot.add(face);
+    // small steel foot the card leans in
+    g.add(box(CARD_W * 0.7, 0.05, 0.12, steelInner, 0, 0.025, 0.02, 0.01));
+    cabinet.add(g);
+    const card = { a, g, pivot, lift: 0, target: 0 };
+    const on = () => { card.target = 1; requestRender(); };
+    const off = () => { card.target = 0; requestRender(); };
+    a.addEventListener('pointerenter', on);
+    a.addEventListener('pointerleave', off);
+    a.addEventListener('focus', on);
+    a.addEventListener('blur', off);
+    return card;
+  });
+  const corner = new THREE.Vector3();
+  function placeDeskLinks() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (const c of deskCards) {
+      c.g.updateMatrixWorld();
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [cx, cy] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) {
+        corner.set((cx * CARD_W) / 2, cy * CARD_H, 0).applyMatrix4(c.pivot.matrixWorld).project(camera);
+        const sx = ((corner.x + 1) / 2) * w, sy = ((1 - corner.y) / 2) * h;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+      Object.assign(c.a.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` });
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
   /* Folders                                                           */
   /* ---------------------------------------------------------------- */
   const coverGeo = coverGeometry();
@@ -672,12 +737,15 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
     const i = activeIndex();
     if (openIndex >= 0 || i < 0) return;
     const href = PROJECTS[i].href;
+    // Remember the open folder so Back / × returns to it.
+    history.replaceState(history.state, '', `#${encodeURIComponent(PROJECTS[i].slug)}`);
     if (reducedMotion) { location.href = href; return; }
     openIndex = i;
     openStage = 1;
     hovered = -1;
     root.classList.add('is-opening');
     setTimeout(() => { if (openIndex === i) { openStage = 2; requestRender(); } }, 240);
+    setTimeout(() => { if (openIndex === i) root.classList.add('leaving'); }, 560);
     navTimer = setTimeout(() => { location.href = href; }, 820);
     requestRender();
   }
@@ -685,7 +753,7 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
     clearTimeout(navTimer);
     openIndex = -1;
     openStage = 0;
-    root.classList.remove('is-opening');
+    root.classList.remove('is-opening', 'leaving');
     for (const f of folders) f.init = false;
     scrimMat.opacity = 0;
     requestRender();
@@ -781,6 +849,11 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
     else if (e.key === 'End') { e.preventDefault(); go(order.length - 1); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFolder(); }
   });
+  openLink.addEventListener('click', (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openFolder();
+  });
   q('[data-prev]').addEventListener('click', () => go(rank - 1));
   q('[data-next]').addEventListener('click', () => go(rank + 1));
 
@@ -862,6 +935,15 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
     scrim.visible = scrimMat.opacity > 0.003;
     const camMoving = camDelta > 1e-7 || Math.abs(scrimTarget - scrimMat.opacity) > 0.003;
 
+    for (const c of deskCards) {
+      const tgt = openIndex >= 0 ? 0 : c.target;
+      c.lift += (tgt - c.lift) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 12));
+      if (Math.abs(tgt - c.lift) > 1e-3) moving = true;
+      c.pivot.position.y = c.lift * 0.07;
+      c.pivot.rotation.x = CARD_TILT + c.lift * 0.12;
+    }
+    placeDeskLinks();
+
     renderer.render(scene, camera);
     if (moving || introActive || camMoving) settleFrames = 0;
     else settleFrames++;
@@ -878,6 +960,11 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
     renderer.dispose();
   }
 
+  {
+    // Returning from a project page (…/#slug) puts that folder back at the front.
+    const fromHash = PROJECTS.findIndex((p) => p.slug === decodeURIComponent(location.hash.slice(1)));
+    if (fromHash >= 0 && order.includes(fromHash)) rank = order.indexOf(fromHash);
+  }
   buildDots();
   updateHud();
   resize();

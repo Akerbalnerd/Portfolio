@@ -39,9 +39,8 @@ const { src, label, dark = false } = Astro.props;
     width: 100%;
     border-radius: 12px;
     overflow: hidden;
-    background:
-      radial-gradient(ellipse at 50% 40%, #ffffff 0%, #ece7dc 75%),
-      #ece7dc;
+    background: radial-gradient(ellipse at 50% 40%, #34302b 0%, #181614 80%);
+    color: var(--ink);
     outline-offset: 2px;
   }
   .mv.dark {
@@ -124,15 +123,15 @@ const { src, label, dark = false } = Astro.props;
     font: 500 0.74rem/1 var(--font-body);
     padding: 0.45rem 0.65rem;
     border-radius: 7px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(30, 28, 26, 0.8);
     backdrop-filter: blur(6px);
     color: var(--ink);
     cursor: pointer;
   }
   .mv-tools button[aria-pressed='true'] {
     background: var(--ink);
-    color: #fff;
+    color: #151413;
   }
   .mv-tools button:disabled {
     opacity: 0.4;

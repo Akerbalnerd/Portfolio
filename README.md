@@ -86,17 +86,25 @@ deploys it to GitHub Pages. Visitors' browsers never have to parse a STEP file.
 
 ## Personal details, résumé and About page
 
-- Name, tagline, intro, email, GitHub and LinkedIn: `src/data/site.ts`
+- Name, email, GitHub, LinkedIn and the default home view: `src/data/site.ts`
 - Résumé: replace `public/resume.pdf` (keep the file name)
 - About page text and skills: `src/pages/about.astro`
 
 ## 2D / 3D home view
 
-The home page can show the project folders in two ways: **2D** (flat folder tabs) or **3D** (an
-immersive filing-cabinet drawer you flip through; click the front folder to open the project). Visitors
-switch with the **2D | 3D** toggle next to the tag filters. Tag filters work in both views.
+The home page is a filing cabinet that visitors can see in one of two ways:
 
-- **Your default:** set `defaultView: '2d'` or `'3d'` in `src/data/site.ts`. First-time visitors see this.
+- **3D** (the default): a full-screen cabinet drawer with almost no other UI. Flip through the project folders
+  by dragging, with ← →, or with the pager at the bottom. Click the front folder, or the project title in the
+  bottom-left, to open it. **About** and **Résumé** are cards standing on top of the cabinet. Each card is a
+  real link, so it works with the keyboard and screen readers. A small **2D** button sits in the top-right
+  corner.
+- **2D**: a slim top bar (name · About · Résumé · **3D**), tag filters, and a grid of coloured project folders.
+
+Project, About and Résumé pages have no top bar. Use the **× Title** button (top-left) or press **Escape**
+to return to the cabinet, which reopens on the folder you came from.
+
+- **Your default:** set `defaultView: '3d'` or `'2d'` in `src/data/site.ts`. First-time visitors see this.
 - **Visitor's choice:** clicking the toggle saves a first-party cookie `eng_view=2d|3d` for one year
   (`Path=/`, `SameSite=Lax`, `Secure` over HTTPS). It is host-only, so it isn't shared with other
   subdomains. Returning visitors get their last choice.
@@ -104,9 +112,10 @@ switch with the **2D | 3D** toggle next to the tag filters. Tag filters work in 
 - **Fallbacks:** browsers without WebGL always get 2D (the 3D button is disabled). With
   *prefers-reduced-motion*, a `'3d'` site default falls back to 2D. An explicit choice is still respected,
   with animations turned off.
+- **Tag filters** are in the 2D view. The 3D view always shows every project.
 
 Precedence: `?view=` → cookie → `defaultView`. The 3D code (`src/scripts/cabinet3d.ts`) is only downloaded
-when the 3D view is shown.
+when the 3D view is shown. The desk cards are defined in `src/components/Cabinet.astro` (the `desk` list).
 
 ## Local development
 

@@ -7,7 +7,7 @@ import PcbViewer from '../../components/PcbViewer.astro';
 import Gallery from '../../components/Gallery.astro';
 import Icon from '../../components/Icon.astro';
 import { url } from '../../data/site';
-import { getProjects, getAssets, getPhotos, getCover, projectTags, formatBytes, formatDate, inkFor } from '../../lib/projects';
+import { getProjects, getAssets, getPhotos, getCover, projectTags, formatBytes, formatDate } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -25,17 +25,10 @@ const photos = getPhotos(project);
 const cover = getCover(project);
 const og = cover ? (await getImage({ src: cover.image, width: 1200, format: 'jpg' })).src : undefined;
 const tags = projectTags(project);
-const ink = inkFor(d.color);
 const label = (name: string, fallback: string) => d.labels[name] ?? fallback;
 const boardTitle = (name: string, fallback: string) =>
   d.labels[name] ?? (assets.pcb.length === 1 && name === project.id ? d.title : fallback);
 
-const sections = [
-  { id: 'overview', label: 'Overview' },
-  assets.cad.length && { id: 'cad', label: assets.cad.length > 1 ? 'CAD models' : 'CAD model' },
-  assets.pcb.length && { id: 'pcb', label: assets.pcb.length > 1 ? 'Circuit boards' : 'Circuit board' },
-  photos.length && { id: 'photos', label: 'Photos' },
-].filter(Boolean) as { id: string; label: string }[];
 
 const facts = [
   ['Date', formatDate(d.date)],
@@ -45,62 +38,36 @@ const facts = [
 ].filter(Boolean) as [string, string][];
 ---
 
-<Base title={d.title} description={d.summary} image={og} accent={d.color}>
+<Base title={d.title} description={d.summary} image={og} accent={d.color} exit={{ href: `${url()}#${project.id}`, label: d.title }}>
   <article>
-    <header class="folder-head" style={`--c:${d.color};--ink-on:${ink}`}>
-      <div class="wrap">
-        <a class="back" href={url()}><Icon name="arrow-left" size={16} /> All projects</a>
-        <div class="tab" aria-hidden="true">Project file</div>
-        <div class="cover-sheet">
-          <div class="head-text">
-            <ul class="tags" aria-label="Tags">
-              {tags.map((t) => <li class="chip">{t}</li>)}
-            </ul>
-            <h1>{d.title}</h1>
-            <p class="lede">{d.summary}</p>
-            <dl class="facts">
-              {facts.map(([k, v]) => (
-                <div>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-              {d.tools.length > 0 && (
-                <div class="tools">
-                  <dt>Tools</dt>
-                  <dd>{d.tools.join(' · ')}</dd>
-                </div>
-              )}
-            </dl>
-            {d.links.length > 0 && (
-              <div class="links">
-                {d.links.map((l) => (
-                  <a class="btn ghost" href={l.url} target="_blank" rel="noopener">
-                    {l.label} <Icon name="external" size={15} />
-                  </a>
-                ))}
-              </div>
-            )}
+    <header class="wrap head" style={`--c:${d.color}`}>
+      <p class="kicker"><span class="swatch" aria-hidden="true"></span>{tags.join(' · ')}</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      <dl class="facts">
+        {facts.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
           </div>
+        ))}
+        {d.tools.length > 0 && (
+          <div class="tools">
+            <dt>Tools</dt>
+            <dd>{d.tools.join(' · ')}</dd>
+          </div>
+        )}
+      </dl>
+      {d.links.length > 0 && (
+        <div class="links">
+          {d.links.map((l) => (
+            <a class="btn ghost" href={l.url} target="_blank" rel="noopener">
+              {l.label} <Icon name="external" size={15} />
+            </a>
+          ))}
         </div>
-      </div>
+      )}
     </header>
-
-    {
-      sections.length > 2 && (
-        <nav class="section-nav" aria-label="On this page">
-          <div class="wrap">
-            <ul>
-              {sections.map((s) => (
-                <li>
-                  <a href={`#${s.id}`}>{s.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
-      )
-    }
 
     <div class="wrap body">
       <section id="overview" class="block">
@@ -187,56 +154,24 @@ const facts = [
 </Base>
 
 <style>
-  .folder-head {
-    padding-top: 1.6rem;
+  .head {
+    padding-top: clamp(1rem, 4vw, 2.5rem);
   }
-  .back {
+  .kicker {
     display: flex;
-    width: fit-content;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--ink-2);
-    text-decoration: none;
-    margin-bottom: 1.4rem;
-  }
-  .back:hover {
-    color: var(--ink);
-  }
-  .tab {
-    display: block;
-    width: fit-content;
-    background: var(--c);
-    color: var(--ink-on);
-    font: 500 0.7rem/1 var(--font-mono);
+    gap: 0.6rem;
+    margin: 0 0 0.9rem;
+    font: 500 0.7rem/1.3 var(--font-mono);
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    padding: 0.75rem 2rem 0.6rem;
-    border-radius: 10px 10px 0 0;
-    clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
-    margin-left: clamp(0rem, 8vw, 6rem);
-    translate: 0 1px;
+    color: var(--muted);
   }
-  .cover-sheet {
+  .swatch {
+    width: 14px;
+    height: 10px;
+    border-radius: 3px 3px 2px 2px;
     background: var(--c);
-    border-radius: 0 16px 16px 16px;
-    padding: clamp(0.6rem, 1.5vw, 1rem);
-    box-shadow: var(--shadow);
-  }
-  .head-text {
-    background: var(--card);
-    border-radius: 10px;
-    padding: clamp(1.4rem, 4vw, 3rem);
-    background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(60, 90, 160, 0.05) 31px 32px);
-  }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    list-style: none;
-    padding: 0;
-    margin: 0 0 1rem;
   }
   h1 {
     max-width: 22ch;
@@ -253,7 +188,8 @@ const facts = [
     gap: 1rem 2rem;
     margin: 0;
     padding-top: 1.3rem;
-    border-top: 1px dashed var(--line-2);
+    border-top: 1px solid var(--line);
+    max-width: 56rem;
   }
   .facts dt,
   .model-info dt {
@@ -274,52 +210,17 @@ const facts = [
     margin-top: 1.6rem;
   }
 
-  .section-nav {
-    position: sticky;
-    top: 64px;
-    z-index: 20;
-    margin-top: 2rem;
-    background: color-mix(in srgb, var(--paper) 90%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-  }
-  .section-nav ul {
-    display: flex;
-    gap: 0.3rem;
-    list-style: none;
-    margin: 0;
-    padding: 0.5rem 0;
-    overflow-x: auto;
-  }
-  .section-nav a {
-    display: block;
-    padding: 0.4rem 0.8rem;
-    border-radius: 999px;
-    font-size: 0.88rem;
-    font-weight: 500;
-    color: var(--ink-2);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .section-nav a:hover {
-    background: color-mix(in srgb, var(--project) 16%, transparent);
-    color: var(--ink);
-  }
-
   .body {
     padding-top: clamp(2rem, 5vw, 3.5rem);
   }
   .block {
-    scroll-margin-top: 130px;
+    scroll-margin-top: 80px;
   }
   .block + .block {
     margin-top: clamp(3.5rem, 7vw, 5.5rem);
   }
   .block-head {
     margin-bottom: 1.5rem;
-    padding-left: 1rem;
-    border-left: 4px solid var(--project);
   }
   .block-head h2 {
     margin: 0.2rem 0 0;

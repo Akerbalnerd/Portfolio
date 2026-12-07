@@ -1,6 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import Icon from './Icon.astro';
+import Header from './Header.astro';
 import { url, site } from '../data/site';
 import { getAssets, getCover, projectTags, formatDate, inkFor, type Project } from '../lib/projects';
 
@@ -8,19 +8,20 @@ interface Props {
   projects: Project[];
 }
 const { projects } = Astro.props;
-const tabSlots = 4;
 
 const items = projects.map((p, i) => {
   const assets = getAssets(p.id);
   const boards = assets.pcb.length;
   const models = assets.cad.length;
+  const tags = projectTags(p);
   return {
     p,
     i,
-    tags: projectTags(p),
+    n: String(i + 1).padStart(2, '0'),
+    tags,
+    kind: tags.includes('PCB') ? 'PCB' : tags.includes('CAD') ? 'CAD' : 'Project',
     cover: getCover(p),
-    ink: inkFor(p.data.color),
-    slot: i % tabSlots,
+    href: url(`projects/${p.id}/`),
     counts: [
       models ? `${models} CAD model${models > 1 ? 's' : ''}` : null,
       boards ? `${boards} PCB${boards > 1 ? 's' : ''}` : null,
@@ -36,12 +37,11 @@ const allTags = [...new Set(items.flatMap((x) => x.tags))].sort((a, b) => {
 
 // Data for the immersive 3D cabinet (client-side island).
 const data3d = await Promise.all(
-  items.map(async ({ p, i, tags, cover, counts }) => {
-    const kind = tags.includes('PCB') ? 'PCB' : tags.includes('CAD') ? 'CAD' : 'Project';
+  items.map(async ({ p, n, tags, kind, cover, counts, href }) => {
     const img = cover ? await getImage({ src: cover.image, width: 720, format: 'webp' }) : undefined;
     return {
       slug: p.id,
-      n: String(i + 1).padStart(2, '0'),
+      n,
       title: p.data.title,
       color: p.data.color,
       tags,
@@ -49,7 +49,7 @@ const data3d = await Promise.all(
       year: String(p.data.date.getFullYear()),
       date: formatDate(p.data.date),
       summary: p.data.summary,
-      href: url(`projects/${p.id}/`),
+      href,
       meta: [formatDate(p.data.date, { year: 'numeric', month: 'short' }), p.data.status, ...counts].filter(Boolean).join(' · '),
       specs: [p.data.role, p.data.tools.length ? `Tools: ${p.data.tools.join(', ')}` : null, counts.join(' · ') || null].filter(
         Boolean,
@@ -58,246 +58,129 @@ const data3d = await Promise.all(
     };
   }),
 );
-const defaultView = site.defaultView;
+const desk = [
+  { href: url('about/'), label: 'About', sub: 'Bio · contact', aria: 'About me', color: '#dca33a' },
+  { href: url('resume/'), label: 'Résumé', sub: 'CV · PDF', aria: 'Résumé', color: '#7fa7c9' },
+];
 ---
 
-<section class="cabinet-wrap" aria-labelledby="cabinet-heading">
-  <div class="cabinet-head">
-    <h2 id="cabinet-heading">Project files</h2>
-    <div class="head-controls">
-      <div class="filters" role="group" aria-label="Filter projects by tag">
-        <button type="button" class="filter" aria-pressed="true" data-tag="">All <span class="n">{items.length}</span></button>
-        {
-          allTags.map((t) => (
-            <button type="button" class="filter" aria-pressed="false" data-tag={t}>
-              {t} <span class="n">{items.filter((x) => x.tags.includes(t)).length}</span>
-            </button>
-          ))
-        }
-      </div>
-      <div class="view-toggle" role="group" aria-label="Cabinet view" data-view-toggle data-default={defaultView}>
-        <button type="button" data-view="2d" aria-pressed="true" title="Flat folder tabs">2D</button>
-        <button type="button" data-view="3d" aria-pressed="false" title="Immersive 3D cabinet">3D</button>
-      </div>
-    </div>
+<!-- 3D: full-screen cabinet, almost no chrome -->
+<div class="c3d" data-cabinet3d data-projects={JSON.stringify(data3d)}>
+  <h1 class="brand3d">{site.name} <span>· Engineering</span></h1>
+  <button type="button" class="pill toggle3d" data-set-view="2d" aria-label="Switch to the 2D list view">2D</button>
+  <div class="stage" data-stage tabindex="0" role="application" aria-roledescription="3D filing cabinet"
+    aria-label="Project folders. Use the arrow keys to flip and Enter to open the front folder.">
   </div>
-
-  <div class="cabinet3d" data-cabinet3d data-projects={JSON.stringify(data3d)}>
-    <div class="stage3d" data-stage tabindex="0" role="application" aria-roledescription="3D filing cabinet" aria-label="Project folders. Use the arrow keys to flip and Enter to open the front folder.">
-    </div>
-    <p class="loading3d" aria-hidden="true">Opening the drawer…</p>
-    <div class="hud3d">
-      <div class="readout">
-        <span class="r-num" data-num></span>
-        <div class="r-text">
-          <p class="r-title" data-title></p>
-          <p class="r-meta" data-meta></p>
-        </div>
-        <a class="btn open3d" href="#" data-open-link>Open project <Icon name="arrow-right" /></a>
-      </div>
-      <div class="pager">
-        <button type="button" class="nav-btn" data-prev aria-label="Previous folder"><Icon name="arrow-left" /></button>
-        <div class="dots" data-dots role="group" aria-label="Jump to folder"></div>
-        <button type="button" class="nav-btn" data-next aria-label="Next folder"><Icon name="arrow-right" /></button>
-        <span class="hint3d">Drag, swipe or use ← → · click the front folder to open</span>
+  <nav class="desk" aria-label="About and résumé">
+    {desk.map((d) => (
+      <a class="desk-link" href={d.href} data-desk-link data-label={d.label} data-sub={d.sub} data-color={d.color} aria-label={d.aria}></a>
+    ))}
+  </nav>
+  <p class="loading" aria-hidden="true">Opening the drawer…</p>
+  <div class="hud">
+    <div class="readout">
+      <span class="r-num" data-num></span>
+      <div class="r-text">
+        <a class="r-title" href="#" data-open-link><span data-title></span></a>
+        <p class="r-meta" data-meta></p>
       </div>
     </div>
-    <p class="empty3d" data-empty hidden>No projects match that tag.</p>
-    <p class="sr-only" aria-live="polite" data-live></p>
+    <div class="pager">
+      <button type="button" class="nav" data-prev aria-label="Previous folder">‹</button>
+      <div class="dots" data-dots role="group" aria-label="Jump to folder"></div>
+      <button type="button" class="nav" data-next aria-label="Next folder">›</button>
+    </div>
+    <p class="hint">Drag or ← → to flip · click a folder to open</p>
   </div>
+  <p class="empty3d" data-empty hidden>No projects.</p>
+  <p class="sr-only" aria-live="polite" data-live></p>
+  <div class="fade" aria-hidden="true"></div>
+</div>
 
-  <div class="drawer" data-cabinet>
-    <div class="drawer-label" aria-hidden="true">
-      <span>Engineering · {items.length} files</span>
+<!-- 2D: slim top bar, filter chips and a folder grid -->
+<div class="c2d">
+  <Header>
+    <button type="button" class="pill" data-set-view="3d" aria-label="Switch to the 3D cabinet view">3D</button>
+  </Header>
+  <section class="wrap list" aria-labelledby="projects-h">
+    <h1 id="projects-h" class="sr-only">{site.name} — engineering projects</h1>
+    <div class="filters" role="group" aria-label="Filter projects by tag">
+      <button type="button" class="filter" aria-pressed="true" data-tag="">All</button>
+      {allTags.map((t) => (
+        <button type="button" class="filter" aria-pressed="false" data-tag={t}>{t}</button>
+      ))}
     </div>
-    <ol class="folders" role="list">
-      {
-        items.map(({ p, i, tags, cover, ink, slot, counts }) => (
-          <li
-            class="folder"
-            data-tags={tags.join('|')}
-            data-open={i === 0 ? 'true' : 'false'}
-            style={`--c:${p.data.color};--ink-on:${ink};--slot:${slot};--i:${i}`}
-          >
-            <h3 class="tab-h">
-              <button
-                type="button"
-                class="tab"
-                id={`tab-${p.id}`}
-                aria-expanded={i === 0 ? 'true' : 'false'}
-                aria-controls={`panel-${p.id}`}
-              >
-                <span class="tab-no">{String(i + 1).padStart(2, '0')}</span>
-                <span class="tab-title">{p.data.title}</span>
-              </button>
-            </h3>
-            <div class="edge" aria-hidden="true">
-              <span class="edge-title">{p.data.title}</span>
-              <span class="edge-meta">{formatDate(p.data.date, { year: 'numeric', month: 'short' })}</span>
+    <ol class="grid" role="list">
+      {items.map(({ p, i, n, kind, tags, cover, href }) => (
+        <li class="folder2d" id={p.id} data-tags={tags.join('|')} data-tab={`${n} · ${kind}`} style={`--c:${p.data.color};--on:${inkFor(p.data.color)}`}>
+          <a href={href}>
+            <div class="cover">
+              {cover && (
+                <Image src={cover.image} alt="" widths={[360, 560]} sizes="(max-width: 600px) 90vw, 320px"
+                  loading={i < 3 ? 'eager' : 'lazy'} />
+              )}
             </div>
-            <div class="panel" id={`panel-${p.id}`} role="region" aria-labelledby={`tab-${p.id}`}>
-              <div class="panel-inner">
-                <div class="sheet">
-                  <div class="sheet-text">
-                    <p class="eyebrow">
-                      {formatDate(p.data.date)}
-                      {p.data.status && <> · {p.data.status}</>}
-                    </p>
-                    <p class="sheet-title">{p.data.title}</p>
-                    <p class="summary">{p.data.summary}</p>
-                    <ul class="tags" aria-label="Tags">
-                      {tags.map((t) => (
-                        <li class="chip">{t}</li>
-                      ))}
-                    </ul>
-                    {counts.length > 0 && <p class="counts">{counts.join(' · ')} · interactive 3D</p>}
-                    <a class="btn open" href={url(`projects/${p.id}/`)}>
-                      Open project <Icon name="arrow-right" />
-                    </a>
-                  </div>
-                  {cover && (
-                    <a class="cover" href={url(`projects/${p.id}/`)} tabindex="-1" aria-hidden="true">
-                      <Image
-                        src={cover.image}
-                        alt=""
-                        widths={[360, 560, 820]}
-                        sizes="(max-width: 760px) 90vw, 420px"
-                        loading={i < 2 ? 'eager' : 'lazy'}
-                      />
-                      <span class="clip" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          </li>
-        ))
-      }
+            <h2>{p.data.title}</h2>
+            <p class="meta">{formatDate(p.data.date, { year: 'numeric', month: 'short' })}{p.data.status && ` · ${p.data.status}`}</p>
+            <p class="sum">{p.data.summary}</p>
+          </a>
+        </li>
+      ))}
     </ol>
     <p class="empty" hidden>No projects match that tag.</p>
-    <div class="drawer-controls">
-      <button type="button" class="nav-btn" data-prev aria-label="Previous project"><Icon name="arrow-left" /></button>
-      <span class="counter" aria-live="polite"><span data-current>1</span> / <span data-total>{items.length}</span></span>
-      <button type="button" class="nav-btn" data-next aria-label="Next project"><Icon name="arrow-right" /></button>
-      <span class="hint">Use ↑ ↓ to flip through folders</span>
-    </div>
-  </div>
-</section>
+  </section>
+</div>
 
 <script>
-  function init(root: HTMLElement) {
-    const folders = [...root.querySelectorAll<HTMLLIElement>('.folder')];
-    const filters = [...document.querySelectorAll<HTMLButtonElement>('.filters .filter')];
-    const cur = root.querySelector<HTMLElement>('[data-current]')!;
-    const tot = root.querySelector<HTMLElement>('[data-total]')!;
-    const empty = root.querySelector<HTMLElement>('.empty')!;
-
-    const visible = () => folders.filter((f) => !f.hidden);
-    const tabOf = (f: HTMLElement) => f.querySelector<HTMLButtonElement>('.tab')!;
-
-    function open(target: HTMLLIElement | undefined, focus = false) {
-      for (const f of folders) {
-        const on = f === target;
-        f.dataset.open = String(on);
-        tabOf(f).setAttribute('aria-expanded', String(on));
-      }
-      const vis = visible();
-      cur.textContent = target ? String(vis.indexOf(target) + 1) : '0';
-      tot.textContent = String(vis.length);
-      if (target && focus) tabOf(target).focus();
-    }
-    const current = () => folders.find((f) => f.dataset.open === 'true' && !f.hidden);
-    function step(d: number, focus = true) {
-      const vis = visible();
-      if (!vis.length) return;
-      const idx = vis.indexOf(current()!);
-      open(vis[(idx + d + vis.length) % vis.length], focus);
-    }
-
-    folders.forEach((f) => {
-      const tab = tabOf(f);
-      tab.addEventListener('click', () => open(f));
-      f.querySelector('.edge')!.addEventListener('click', () => open(f, true));
-      tab.addEventListener('keydown', (e) => {
-        const vis = visible();
-        const k = e.key;
-        let next: HTMLLIElement | undefined;
-        const idx = vis.indexOf(f);
-        if (k === 'ArrowDown' || k === 'ArrowRight') next = vis[(idx + 1) % vis.length];
-        else if (k === 'ArrowUp' || k === 'ArrowLeft') next = vis[(idx - 1 + vis.length) % vis.length];
-        else if (k === 'Home') next = vis[0];
-        else if (k === 'End') next = vis[vis.length - 1];
-        if (next) {
-          e.preventDefault();
-          open(next, true);
-        }
-      });
-    });
-    root.querySelector('[data-prev]')!.addEventListener('click', () => step(-1, false));
-    root.querySelector('[data-next]')!.addEventListener('click', () => step(1, false));
-
-    function applyFilter(tag: string) {
-      filters.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tag ?? '') === tag)));
-      for (const f of folders) f.hidden = !!tag && !(f.dataset.tags ?? '').split('|').includes(tag);
-      const vis = visible();
-      empty.hidden = vis.length > 0;
-      // re-stagger tabs among the visible folders
-      vis.forEach((f, i) => f.style.setProperty('--slot', String(i % 4)));
-      open(vis.includes(current()!) ? current() : vis[0]);
-      const u = new URL(location.href);
-      if (tag) u.searchParams.set('tag', tag);
-      else u.searchParams.delete('tag');
-      history.replaceState(null, '', u);
-      window.dispatchEvent(new CustomEvent('cabinet:filter', { detail: { tag } }));
-    }
-    filters.forEach((b) => b.addEventListener('click', () => applyFilter(b.dataset.tag ?? '')));
-
-    const initial = new URL(location.href).searchParams.get('tag');
-    if (initial && filters.some((b) => b.dataset.tag === initial)) applyFilter(initial);
-    root.classList.add('ready');
-  }
-  document.querySelectorAll<HTMLElement>('[data-cabinet]').forEach(init);
-
-  /* ---------- 2D / 3D view toggle ---------- */
   type View = '2d' | '3d';
   const html = document.documentElement;
-  const toggle = document.querySelector<HTMLElement>('[data-view-toggle]');
-  const host3d = document.querySelector<HTMLElement>('[data-cabinet3d]');
+  const host3d = document.querySelector<HTMLElement>('[data-cabinet3d]')!;
   const noGL = 'nogl' in html.dataset;
-  let cab3d: { setFilter(tag: string): void } | null = null;
   let mounting: Promise<void> | null = null;
-  let currentTag = new URL(location.href).searchParams.get('tag') ?? '';
 
-  window.addEventListener('cabinet:filter', (e) => {
-    currentTag = (e as CustomEvent).detail.tag;
-    cab3d?.setFilter(currentTag);
-  });
+  /* ---------- 2D filters ---------- */
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('.filters .filter')];
+  const cards = [...document.querySelectorAll<HTMLLIElement>('.folder2d')];
+  const empty = document.querySelector<HTMLElement>('.c2d .empty')!;
+  function applyFilter(tag: string) {
+    filters.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tag ?? '') === tag)));
+    let shown = 0;
+    for (const c of cards) {
+      c.hidden = !!tag && !(c.dataset.tags ?? '').split('|').includes(tag);
+      if (!c.hidden) shown++;
+    }
+    empty.hidden = shown > 0;
+    const u = new URL(location.href);
+    if (tag) u.searchParams.set('tag', tag);
+    else u.searchParams.delete('tag');
+    history.replaceState(null, '', u);
+  }
+  filters.forEach((b) => b.addEventListener('click', () => applyFilter(b.dataset.tag ?? '')));
+  const initialTag = new URL(location.href).searchParams.get('tag');
+  if (initialTag && filters.some((b) => b.dataset.tag === initialTag)) applyFilter(initialTag);
 
+  /* ---------- 2D / 3D view ---------- */
   function ensure3D() {
-    if (!host3d || mounting) return mounting;
+    if (mounting) return mounting;
     const projects = JSON.parse(host3d.dataset.projects ?? '[]');
     mounting = import('../scripts/cabinet3d')
-      .then(({ mountCabinet3D }) => mountCabinet3D(host3d, projects))
-      .then((c) => {
-        cab3d = c;
-        c.setFilter(currentTag);
+      .then(({ mountCabinet3D }) => {
+        mountCabinet3D(host3d, projects);
       })
       .catch((err) => {
         console.error('3D cabinet failed, falling back to 2D', err);
         setView('2d', false);
-        toggle?.querySelector<HTMLButtonElement>('[data-view="3d"]')?.setAttribute('disabled', '');
+        document.querySelectorAll<HTMLButtonElement>('[data-set-view="3d"]').forEach((b) => (b.disabled = true));
       });
     return mounting;
   }
 
   function setView(v: View, persist: boolean) {
     html.dataset.view = v;
-    toggle?.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
     if (persist) {
       // Host-only (no Domain attribute) first-party cookie, kept for a year.
       const secure = location.protocol === 'https:' ? '; Secure' : '';
       document.cookie = `eng_view=${v}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
-      // A one-off ?view= override shouldn't stick around in the address bar once the visitor chooses.
       const u = new URL(location.href);
       if (u.searchParams.has('view')) {
         u.searchParams.delete('view');
@@ -307,577 +190,404 @@ const defaultView = site.defaultView;
     if (v === '3d') ensure3D();
   }
 
-  if (toggle) {
-    const b3 = toggle.querySelector<HTMLButtonElement>('[data-view="3d"]')!;
-    if (noGL) {
-      b3.disabled = true;
-      b3.title = '3D view needs WebGL, which this browser has turned off';
+  document.querySelectorAll<HTMLButtonElement>('[data-set-view]').forEach((b) => {
+    if (b.dataset.setView === '3d' && noGL) {
+      b.disabled = true;
+      b.title = '3D view needs WebGL, which this browser has turned off';
     }
-    toggle.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
-      b.addEventListener('click', () => setView(b.dataset.view as View, true)),
-    );
-  }
+    b.addEventListener('click', () => {
+      const v = b.dataset.setView as View;
+      setView(v, true);
+      document.querySelector<HTMLElement>(v === '3d' ? '[data-stage]' : '.c2d .brand')?.focus();
+    });
+  });
   setView(html.dataset.view === '3d' && !noGL ? '3d' : '2d', false);
+  // Returning from a project in 2D: scroll its card into view.
+  if (html.dataset.view === '2d' && location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: 'center' });
 </script>
 
 <style>
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
+  /* ---------- view switching ---------- */
+  :global(html[data-view='3d']) .c2d,
+  :global(html:not([data-view='3d'])) .c3d {
+    display: none;
+  }
+  :global(html[data-view='3d']),
+  :global(html[data-view='3d'] body) {
     overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    height: 100%;
   }
-  .head-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1rem;
-  }
-  .view-toggle {
-    display: inline-flex;
-    padding: 3px;
+
+  .pill {
+    font: 600 11px/1 var(--font-mono);
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 999px;
-    background: var(--paper-2);
-    border: 1px solid var(--line-2);
-  }
-  .view-toggle button {
-    font: 600 0.78rem/1 var(--font-mono);
-    letter-spacing: 0.06em;
     padding: 0.5rem 0.8rem;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--ink-2);
     cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background 0.2s, border-color 0.2s;
   }
-  .view-toggle button[aria-pressed='true'] {
-    background: var(--ink);
-    color: #fff;
+  .pill:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.3);
   }
-  .view-toggle button:disabled {
-    opacity: 0.45;
+  .pill:disabled {
+    opacity: 0.4;
     cursor: not-allowed;
   }
-  .view-toggle button:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
-  }
 
-  /* ---------- view switching ---------- */
-  .cabinet3d {
-    display: none;
+  /* ---------- 3D ---------- */
+  .c3d {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
   }
-  :global(:root[data-view='3d']) .cabinet3d {
-    display: block;
-  }
-  :global(:root[data-view='3d']) .drawer {
-    display: none;
-  }
-
-  /* ---------- 3D cabinet ---------- */
-  .cabinet3d {
-    position: relative;
-    height: min(74vh, 700px);
-    min-height: 440px;
-    border-radius: 18px;
-    overflow: hidden;
-    background:
-      radial-gradient(120% 80% at 50% 0%, #3a3b40 0%, #222326 55%, #18191b 100%);
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.06),
-      0 30px 60px -30px rgba(20, 15, 5, 0.55);
-    color: #ece7dc;
-  }
-  .stage3d {
+  .stage {
     position: absolute;
     inset: 0;
-    touch-action: pan-y;
-    cursor: grab;
+    touch-action: none;
+    outline: none;
   }
-  .stage3d:global(.pointer) {
-    cursor: pointer;
-  }
-  .stage3d:focus-visible {
-    outline: 3px solid #8fb4ff;
-    outline-offset: -3px;
-    border-radius: 18px;
-  }
-  .stage3d :global(canvas) {
+  .stage :global(canvas) {
     display: block;
     width: 100%;
     height: 100%;
   }
-  .loading3d {
+  .stage:global(.pointer) {
+    cursor: pointer;
+  }
+  .stage:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+  .brand3d {
+    position: absolute;
+    z-index: 3;
+    top: max(16px, env(safe-area-inset-top));
+    left: clamp(16px, 3vw, 28px);
+    margin: 0;
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .brand3d span {
+    color: var(--muted);
+  }
+  .toggle3d {
+    position: absolute;
+    z-index: 3;
+    top: max(12px, env(safe-area-inset-top));
+    right: clamp(12px, 3vw, 24px);
+  }
+  .desk-link {
+    position: absolute;
+    z-index: 2;
+    border-radius: 6px;
+    outline: none;
+  }
+  .desk-link:focus-visible {
+    box-shadow: 0 0 0 2px var(--focus), 0 0 0 6px rgba(220, 163, 58, 0.25);
+  }
+  .c3d:not(:global(.ready)) .desk,
+  .c3d:global(.is-opening) .desk {
+    visibility: hidden;
+  }
+  .loading {
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
     margin: 0;
-    font: 500 0.8rem/1 var(--font-mono);
-    letter-spacing: 0.1em;
+    font: 500 0.72rem/1 var(--font-mono);
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #a9a397;
+    color: var(--muted);
     pointer-events: none;
     transition: opacity 0.4s;
   }
-  .cabinet3d:global(.ready) .loading3d {
+  .c3d:global(.ready) .loading {
     opacity: 0;
   }
-  .hud3d {
+  .hud {
     position: absolute;
+    z-index: 3;
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 1rem clamp(0.9rem, 2.5vw, 1.6rem) 1rem;
-    background: linear-gradient(180deg, transparent, rgba(12, 12, 13, 0.82) 42%);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 1rem;
+    padding: 3.5rem clamp(16px, 3vw, 28px) max(18px, env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(14, 13, 12, 0.85), rgba(14, 13, 12, 0));
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.5s;
+    transition: opacity 0.4s;
   }
-  .cabinet3d:global(.ready) .hud3d {
+  .c3d:global(.ready) .hud {
     opacity: 1;
   }
-  .cabinet3d:global(.is-opening) .hud3d,
-  .cabinet3d:global(.is-empty) .hud3d {
+  .c3d:global(.is-opening) .hud,
+  .c3d:global(.is-empty) .hud .readout {
     opacity: 0;
   }
-  .hud3d > * {
+  .hud > * {
     pointer-events: auto;
   }
   .readout {
     display: flex;
-    align-items: center;
-    gap: 0.9rem 1.1rem;
-    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.7rem;
+    min-width: 0;
   }
   .r-num {
-    font: 600 1.9rem/1 var(--font-mono);
+    font: 500 1.6rem/1 var(--font-display);
   }
   .r-text {
-    flex: 1 1 14rem;
     min-width: 0;
   }
   .r-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 2.4vw, 1.5rem);
-    font-weight: 560;
-    color: #fff;
-    line-height: 1.2;
+    display: block;
+    font: 560 1.15rem/1.2 var(--font-display);
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .r-title:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .r-title::after {
+    content: ' →';
+    color: var(--accent);
   }
   .r-meta {
     margin: 0.2rem 0 0;
-    font: 500 0.74rem/1.4 var(--font-mono);
-    color: #bdb6a8;
-  }
-  .open3d {
-    background: #f5f1e8;
-    color: var(--ink);
+    font: 500 0.66rem/1.3 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .pager {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 0.85rem;
+  }
+  .nav {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    font: 400 1.25rem/1 var(--font-display);
+    cursor: pointer;
+  }
+  .nav:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .nav:disabled {
+    opacity: 0.3;
+    cursor: default;
   }
   .dots {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+    align-items: flex-end;
+    gap: 5px;
+    height: 20px;
   }
   .dots :global(.dot) {
-    width: 0.7rem;
-    height: 0.7rem;
+    width: 12px;
+    height: 10px;
     padding: 0;
-    border-radius: 50%;
-    border: 2px solid var(--c);
-    background: transparent;
+    border: 0;
+    border-radius: 3px 3px 2px 2px;
+    background: var(--c);
+    opacity: 0.45;
     cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
+    transition: transform 0.25s, opacity 0.25s;
   }
   .dots :global(.dot[aria-current='true']) {
-    background: var(--c);
-    transform: scale(1.25);
+    opacity: 1;
+    transform: translateY(-4px);
   }
-  .dots :global(.dot:focus-visible) {
-    outline: 2px solid #8fb4ff;
-    outline-offset: 2px;
+  .hint {
+    justify-self: end;
+    margin: 0;
+    font: 500 0.64rem/1.3 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
   }
-  .pager .nav-btn:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-  .hint3d {
-    margin-left: auto;
-    font-size: 0.76rem;
-    color: #a9a397;
+  .empty3d[hidden] {
+    display: none;
   }
   .empty3d {
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
-    margin: 0;
-    color: #d8d3c6;
+    color: var(--muted);
   }
-  .empty3d[hidden] {
-    display: none;
-  }
-  @media (max-width: 760px) {
-    .cabinet3d {
-      height: min(78vh, 640px);
-    }
-    .hint3d {
-      display: none;
-    }
-    .r-num {
-      font-size: 1.4rem;
-    }
-  }
-
-  .cabinet-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    margin-bottom: 1.4rem;
-  }
-  .cabinet-head h2 {
-    margin: 0;
-  }
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-  .filter {
-    font: 500 0.86rem/1 var(--font-body);
-    padding: 0.55rem 0.85rem;
-    border-radius: 999px;
-    border: 1px solid var(--line-2);
-    background: var(--card);
-    color: var(--ink-2);
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s, border-color 0.2s;
-  }
-  .filter .n {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    opacity: 0.6;
-    margin-left: 0.2rem;
-  }
-  .filter:hover {
-    border-color: var(--ink);
-  }
-  .filter[aria-pressed='true'] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: #fff;
-  }
-
-  /* ---------- Drawer ---------- */
-  .drawer {
-    position: relative;
-    padding: 2.6rem clamp(0.75rem, 3vw, 2.2rem) 1.2rem;
-    border-radius: 18px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%),
-      linear-gradient(90deg, var(--steel) 0, var(--steel-2) 50%, var(--steel) 100%);
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.08),
-      inset 0 -14px 30px rgba(0, 0, 0, 0.35),
-      0 30px 60px -30px rgba(20, 15, 5, 0.55);
-  }
-  .drawer-label {
+  .fade {
     position: absolute;
-    top: 0.75rem;
-    left: 50%;
-    translate: -50% 0;
-    padding: 0.2rem 0.9rem;
-    border-radius: 4px;
-    background: linear-gradient(#e4dccb, #cfc5b0);
-    box-shadow: inset 0 0 0 2px #a59b86, 0 1px 0 rgba(255, 255, 255, 0.15);
-    font: 500 0.64rem/1.4 var(--font-mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #4a4436;
-    white-space: nowrap;
-  }
-
-  .folders {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    position: relative;
-  }
-
-  .folder {
-    --tab-w: clamp(9rem, 26%, 15rem);
-    --tab-h: 2.35rem;
-    position: relative;
-    margin-top: calc(var(--tab-h) * -0.15);
-    padding-top: var(--tab-h);
-    filter: drop-shadow(0 -2px 3px rgba(0, 0, 0, 0.18));
-  }
-  .folder:first-child {
-    margin-top: 0;
-  }
-  .folder[hidden] {
-    display: none;
-  }
-
-  .tab-h {
-    margin: 0;
-    font: inherit;
-    position: absolute;
-    top: 0;
-    left: calc(var(--slot) * (100% - var(--tab-w)) / 3);
-    width: var(--tab-w);
-    height: calc(var(--tab-h) + 2px);
-    transition: left 0.45s var(--ease);
-  }
-  .tab {
-    all: unset;
-    box-sizing: border-box;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0 0.9rem;
-    border-radius: 10px 10px 0 0;
-    background: var(--c);
-    color: var(--ink-on);
-    cursor: pointer;
-    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
-    padding-inline: 1.3rem;
-    transition: filter 0.2s;
-  }
-  .tab:hover {
-    filter: brightness(1.07);
-  }
-  .tab:focus-visible {
-    outline: none;
-    filter: brightness(1.12);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    text-decoration-thickness: 2px;
-  }
-  .tab-no {
-    font: 500 0.7rem/1 var(--font-mono);
-    opacity: 0.75;
-  }
-  .tab-title {
-    font-weight: 600;
-    font-size: 0.86rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* closed folder edge */
-  .edge {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.55rem 1.1rem 0.75rem;
-    background: var(--c);
-    color: var(--ink-on);
-    border-radius: 0 8px 0 0;
-    cursor: pointer;
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 60%);
-  }
-  .edge-title {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 560;
-  }
-  .edge-meta {
-    font: 500 0.72rem/1 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    opacity: 0.8;
-  }
-
-  .panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    background: var(--c);
-    transition: grid-template-rows 0.55s var(--ease);
-  }
-  .panel-inner {
-    overflow: hidden;
-    min-height: 0;
-  }
-  .folder[data-open='true'] .panel {
-    grid-template-rows: 1fr;
-  }
-  .folder[data-open='true'] .edge {
-    padding-bottom: 0.35rem;
-  }
-  .folder[data-open='true'] .edge-title {
+    inset: 0;
+    z-index: 5;
+    background: #0d0c0b;
     opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.26s;
   }
-  .edge-title {
-    transition: opacity 0.3s;
-  }
-  .folder:not([data-open='true']) .panel-inner {
-    visibility: hidden;
-    transition: visibility 0s 0.55s;
-  }
-  .folder:last-child .panel,
-  .folder:last-child .edge {
-    border-radius: 0 0 8px 8px;
-  }
-  .folder:last-child .edge {
-    border-radius: 0 8px 8px 8px;
-  }
-  .folder:last-child[data-open='true'] .edge {
-    border-radius: 0 8px 0 0;
-  }
-
-  /* the paper inside the folder */
-  .sheet {
-    margin: 0.5rem 0.8rem 1rem;
-    padding: clamp(1.1rem, 3vw, 2rem);
-    background: var(--card);
-    border-radius: 6px;
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 8px 18px -10px rgba(0, 0, 0, 0.45);
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: clamp(1.2rem, 3vw, 2.4rem);
-    align-items: center;
-    translate: 0 14px;
-    opacity: 0;
-    transition: translate 0.6s var(--ease) 0.08s, opacity 0.4s ease 0.08s;
-    background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(60, 90, 160, 0.06) 31px 32px);
-  }
-  .folder[data-open='true'] .sheet {
-    translate: 0 0;
+  .c3d:global(.leaving) .fade {
     opacity: 1;
   }
-  .sheet-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 3vw, 2.1rem);
-    font-weight: 560;
-    line-height: 1.1;
-    letter-spacing: -0.015em;
-    margin: 0.2rem 0 0.7rem;
-  }
-  .summary {
-    color: var(--ink-2);
-    max-width: 52ch;
-  }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    list-style: none;
-    padding: 0;
-    margin: 0 0 0.9rem;
-  }
-  .counts {
-    font: 500 0.78rem/1.4 var(--font-mono);
-    color: var(--muted);
-    margin-bottom: 1.2rem;
-  }
-  .open {
-    background: var(--ink);
-  }
-  .cover {
-    position: relative;
-    display: block;
-    rotate: 1.6deg;
-    transition: rotate 0.4s var(--ease);
-  }
-  .cover:hover {
-    rotate: 0deg;
-  }
-  .cover img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 3px;
-    border: 7px solid #fff;
-    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
-  }
-  .clip {
-    position: absolute;
-    top: -12px;
-    left: 18%;
-    width: 16px;
-    height: 46px;
-    border: 3px solid #9aa0a8;
-    border-radius: 8px;
-    border-bottom-color: transparent;
-  }
-
-  .empty {
-    color: #d8d3c6;
-    text-align: center;
-    padding: 2rem 0;
-  }
-  .drawer-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-top: 1.1rem;
-    color: #d8d3c6;
-  }
-  .nav-btn {
-    all: unset;
-    display: grid;
-    place-items: center;
-    width: 2.3rem;
-    height: 2.3rem;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .nav-btn:hover {
-    background: rgba(255, 255, 255, 0.16);
-  }
-  .nav-btn:focus-visible {
-    outline: 3px solid #8fb4ff;
-    outline-offset: 2px;
-  }
-  .counter {
-    font: 500 0.82rem/1 var(--font-mono);
-    min-width: 3.5rem;
-    text-align: center;
-  }
-  .hint {
-    margin-left: auto;
-    font-size: 0.78rem;
-    opacity: 0.6;
-  }
-
   @media (max-width: 760px) {
-    .folder {
-      --tab-w: 62%;
-    }
-    .tab-h {
-      left: calc(var(--slot) * (100% - var(--tab-w)) / 3);
-    }
-    .sheet {
+    .hud {
       grid-template-columns: 1fr;
-      margin-inline: 0.4rem;
+      justify-items: center;
+      text-align: center;
+      gap: 0.7rem;
     }
-    .cover {
-      order: -1;
+    .readout {
+      max-width: 100%;
     }
     .hint {
       display: none;
     }
-    .edge-meta {
-      display: none;
+  }
+
+  /* ---------- 2D ---------- */
+  .list {
+    padding-top: 1.2rem;
+    padding-bottom: 4rem;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 2.2rem;
+  }
+  .filter {
+    font: 500 0.7rem/1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 0.45rem 0.8rem;
+    cursor: pointer;
+  }
+  .filter:hover {
+    color: var(--ink);
+  }
+  .filter[aria-pressed='true'] {
+    color: #151413;
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 2.4rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .folder2d {
+    position: relative;
+    margin-top: 18px;
+  }
+  .folder2d[hidden] {
+    display: none;
+  }
+  .folder2d::before {
+    content: attr(data-tab);
+    position: absolute;
+    left: 14px;
+    top: -20px;
+    height: 22px;
+    padding: 0 0.7rem;
+    display: flex;
+    align-items: center;
+    font: 600 0.62rem/1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on);
+    background: var(--c);
+    border-radius: 6px 6px 0 0;
+    filter: brightness(0.92);
+  }
+  .folder2d a {
+    display: block;
+    height: 100%;
+    padding: 0.7rem 0.7rem 1rem;
+    color: var(--on);
+    background: var(--c);
+    border-radius: 4px 10px 10px 10px;
+    text-decoration: none;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15) inset, 0 10px 28px rgba(0, 0, 0, 0.35);
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+  }
+  .folder2d a:hover,
+  .folder2d a:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15) inset, 0 18px 36px rgba(0, 0, 0, 0.45);
+  }
+  .cover {
+    aspect-ratio: 3 / 2;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .folder2d h2 {
+    margin: 0.85rem 0.2rem 0.2rem;
+    font: 560 1.25rem/1.2 var(--font-display);
+    color: inherit;
+  }
+  .folder2d .meta {
+    margin: 0 0.2rem 0.5rem;
+    font: 500 0.64rem/1.3 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .folder2d .sum {
+    margin: 0 0.2rem;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    opacity: 0.92;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .empty {
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .folder2d a,
+    .fade {
+      transition: none;
     }
   }
 </style>

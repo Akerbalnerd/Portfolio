@@ -1,23 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Cabinet from '../components/Cabinet.astro';
-import Icon from '../components/Icon.astro';
-import { site, url } from '../data/site';
-import { getProjects, getAssets } from '../lib/projects';
+import { site } from '../data/site';
+import { getProjects } from '../lib/projects';
 
 const projects = await getProjects();
-const stats = projects.reduce(
-  (acc, p) => {
-    const a = getAssets(p.id);
-    acc.cad += a.cad.length;
-    acc.pcb += a.pcb.length;
-    return acc;
-  },
-  { cad: 0, pcb: 0 },
-);
 ---
 
-<Base>
+<Base chrome="none">
   <script is:inline slot="head" define:vars={{ def: site.defaultView }}>
     // Pick the cabinet view before first paint: ?view= override > eng_view cookie > site default.
     (function () {
@@ -36,78 +26,5 @@ const stats = projects.reduce(
       d.dataset.view = gl ? v : '2d';
     })();
   </script>
-  <section class="hero wrap">
-    <p class="eyebrow">Engineering portfolio</p>
-    <h1>{site.name}</h1>
-    <p class="tagline">{site.tagline}</p>
-    <p class="intro">{site.intro}</p>
-    <div class="actions">
-      <a class="btn" href="#cabinet-heading">Browse projects</a>
-      <a class="btn ghost" href={url('about/')}>About me</a>
-      <a class="btn ghost" href={url(site.resume)}><Icon name="download" /> Résumé</a>
-    </div>
-    <dl class="stats">
-      <div><dt>Projects</dt><dd>{projects.length}</dd></div>
-      <div><dt>CAD models</dt><dd>{stats.cad}</dd></div>
-      <div><dt>Circuit boards</dt><dd>{stats.pcb}</dd></div>
-    </dl>
-  </section>
-
-  <div class="wrap">
-    <Cabinet projects={projects} />
-  </div>
+  <Cabinet projects={projects} />
 </Base>
-
-<style>
-  .hero {
-    padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.5rem, 5vw, 4rem);
-  }
-  .hero h1 {
-    margin: 0.4rem 0 0.35rem;
-    font-size: clamp(2.8rem, 7vw, 5rem);
-  }
-  .tagline {
-    font-family: var(--font-display);
-    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
-    font-style: italic;
-    font-weight: 400;
-    color: var(--ink-2);
-    margin-bottom: 1.2rem;
-  }
-  .intro {
-    max-width: 60ch;
-    color: var(--ink-2);
-    font-size: 1.08rem;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 1.8rem 0 2.4rem;
-  }
-  .stats {
-    display: flex;
-    gap: clamp(1.5rem, 5vw, 3.5rem);
-    margin: 0;
-    padding-top: 1.4rem;
-    border-top: 1px solid var(--line);
-    max-width: 34rem;
-  }
-  .stats div {
-    display: flex;
-    flex-direction: column-reverse;
-  }
-  .stats dt {
-    font: 500 0.7rem/1.3 var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-  }
-  .stats dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 560;
-    line-height: 1.1;
-  }
-</style>

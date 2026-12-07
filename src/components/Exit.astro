@@ -1,0 +1,73 @@
+---
+/** Photo-site style "× Title" exit link, fixed top-left. Escape also closes. */
+interface Props {
+  href: string;
+  label: string;
+}
+const { href, label } = Astro.props;
+---
+
+<a class="exit" href={href} data-exit aria-label={`Close ${label} and return to the projects`}>
+  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"
+    ><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg
+  >
+  <span>{label}</span>
+</a>
+
+<script>
+  const exit = document.querySelector<HTMLAnchorElement>('[data-exit]');
+  // Coming straight from the cabinet, go back in history so it is restored where the visitor left it.
+  function leave(e?: Event) {
+    if (!exit) return;
+    const home = new URL(exit.href);
+    home.hash = '';
+    const ref = document.referrer.replace(/[?#].*$/, '');
+    if (ref === home.href && history.length > 1) {
+      e?.preventDefault();
+      history.back();
+    } else if (!e) {
+      location.href = exit.href;
+    }
+  }
+  exit?.addEventListener('click', leave);
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (document.querySelector('dialog[open], [data-lightbox].open')) return;
+    leave();
+  });
+</script>
+
+<style>
+  .exit {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: -8px -12px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font: 500 0.78rem/1 var(--font-body);
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    text-decoration: none;
+    opacity: 0.75;
+    background: rgba(18, 17, 16, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: opacity 0.2s, background 0.2s;
+  }
+  .exit:hover,
+  .exit:focus-visible {
+    opacity: 1;
+    background: rgba(40, 37, 34, 0.8);
+  }
+  .exit span {
+    max-width: 60vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
