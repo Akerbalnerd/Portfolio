@@ -41,6 +41,8 @@ links:
     url: https://github.com/Akerbalnerd/TamaDroppy
   - label: Original TamaDroppy by CNC Kitchen
     url: https://github.com/CNCKitchen/TamaDroppy
+  - label: Rules document (PDF)
+    url: /files/egg-drop-rules.pdf
 draft: false
 ---
 
@@ -63,6 +65,25 @@ I built these eggs to run an egg-drop challenge for my scout troop. I wanted to 
 to think outside the box and design the best egg-protection contraption they could. To push them to be as
 creative as possible, I wrote the rules with purpose-built loopholes and tricks for them to discover. At the
 end, I presented a golden egg to the group that won.
+
+## Designing the rules
+
+I wrote the [rules document](/files/egg-drop-rules.pdf) myself. The rules are written to be read
+literally, and I deliberately left loopholes in them to reward the teams that read closely and thought
+creatively. Rule 4.05 says so directly: *"Creative interpretations of these rules are permitted and
+encouraged."*
+
+| Rule | Loophole |
+|---|---|
+| 1.06, 1.07, 2.06, 4.02 | "Parachute" and "helium balloon" are never defined. Using either costs 5 points, but whether something counts is judged **only** from the team's labelled design drawing. A canopy labelled a "drag sail" isn't a parachute. |
+| 1.04, 1.12, 2.05 | The 2 × 2 × 2 ft size limit applies "before release", and deployable or collapsible structures are allowed. A capsule can be compact for the smallest-capsule points, then unfold once it's dropped. |
+| 1.10, 1.13 | "Any materials may be used", so teams aren't limited to the supplied kit. The kit itself includes three rules sheets, which are paper and can be built with. |
+| 1.02, 3.07 | Only the *competition* egg can't be test-dropped. The dummy egg each team builds around can be dropped as often as they like. |
+| 1.08 | Only custom-made parts produced outside the build time are banned. Parts made during the build, and off-the-shelf items, are allowed. |
+| 3.05 | The drop height is never specified. Eggs are only dropped from "around the same location". |
+
+The scoring also has a built-in trade-off. Points for the fastest drop (2.04) pull against points for the
+lowest peak impact (2.02) and the lightest capsule (2.03), so no single design wins every category.
 
 ## My contributions
 
