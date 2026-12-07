@@ -75,7 +75,7 @@ encouraged."*
 
 | Rule | Loophole |
 |---|---|
-| 1.06, 1.07, 2.06, 4.02 | "Parachute" and "helium balloon" are never defined. Using either costs 5 points, but whether something counts is judged **only** from the team's labelled design drawing. A canopy labelled a "drag sail" isn't a parachute. |
+| 1.06, 1.07, 2.06, 4.02 | "Parachute" and "helium balloon" are never defined. Using either costs 5 points, but whether something counts is judged **only** from the team's labelled design drawing. A canopy labelled a "drag sail" isn't counted as one. |
 | 1.04, 1.12, 2.05 | The 2 × 2 × 2 ft size limit applies "before release", and deployable or collapsible structures are allowed. A capsule can be compact for the smallest-capsule points, then unfold once it's dropped. |
 | 1.10, 1.13 | "Any materials may be used", so teams aren't limited to the supplied kit. The kit itself includes three rules sheets, which are paper and can be built with. |
 | 1.02, 3.07 | Only the *competition* egg can't be test-dropped. The dummy egg each team builds around can be dropped as often as they like. |

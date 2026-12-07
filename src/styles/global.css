@@ -260,6 +260,33 @@ p {
 .prose > :first-child {
   margin-top: 0;
 }
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.4em 0;
+  font-size: 0.95rem;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.7em 0.9em 0.7em 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.prose th {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3, var(--ink-2));
+}
+.prose td:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  width: 6.5em;
+  color: var(--ink);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
