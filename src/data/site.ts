@@ -15,13 +15,37 @@ export const site = {
   linkedin: '',
   /** Path inside /public. Replace public/resume.pdf with your own CV. */
   resume: 'resume.pdf',
-  location: 'Your city, Country',
+  location: 'Kirkland, Washington',
   /**
    * Which home-page view first-time visitors see: '2d' (folder grid) or '3d' (immersive cabinet).
    * A visitor's own choice from the 2D/3D toggle is remembered in a cookie and wins over this.
    */
   defaultView: '3d' as '2d' | '3d',
+  /**
+   * "Tools & skills" on the About page. One row per area.
+   * Items that share the same `note` are shown together, followed by that note.
+   * A tool links to any project that lists the same name in its `tools:` front-matter.
+   */
+  skills: [
+    { area: 'CAD', items: [{ name: 'Onshape', note: 'primary tool' }] },
+    { area: 'PCB design', items: [{ name: 'KiCad' }] },
+    {
+      area: 'Programming',
+      items: [
+        { name: 'Rust', note: 'most experienced' },
+        { name: 'Python', note: 'reading & working knowledge' },
+        { name: 'Arduino', note: 'reading & working knowledge' },
+        { name: 'C++', note: 'reading & working knowledge' },
+      ],
+    },
+    { area: 'Editor', items: [{ name: 'VS Code' }] },
+  ] as SkillArea[],
 };
+
+export interface SkillArea {
+  area: string;
+  items: { name: string; note?: string }[];
+}
 
 /** Build a URL that respects the configured base path (e.g. /Portfolio/). */
 export function url(path = ''): string {

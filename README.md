@@ -10,6 +10,9 @@ Built with [Astro](https://astro.build) and [Three.js](https://threejs.org). On 
 Actions workflow converts STEP files to compressed GLB models and Gerbers to SVG, builds the site, and
 deploys it to GitHub Pages. Visitors' browsers never have to parse a STEP file.
 
+> **New to editing the site?** Read the step-by-step tutorial in **[docs/CONFIGURING.md](docs/CONFIGURING.md)**.
+> It covers your details, skills, résumé, projects, Onshape/KiCad exports, previewing and publishing.
+
 ---
 
 ## Adding a new project
@@ -42,7 +45,7 @@ deploys it to GitHub Pages. Visitors' browsers never have to parse a STEP file.
    | `color`    |   | Folder colour, e.g. `"#2f8f5b"`. Text colour adapts automatically. |
    | `tags`     |   | `[PCB, CAD, Software]`. These become the filter chips on the home page. |
    | `role`, `status`, `duration` | | Short text shown in the project's fact sheet. |
-   | `tools`    |   | `[KiCad, Fusion 360]` |
+   | `tools`    |   | `[Onshape, KiCad]`. Names matching `skills` in `site.ts` are linked from the About page. |
    | `cover`    |   | File name in `photos/` used on the folder. Defaults to the first photo. |
    | `photos`   |   | List of `{ file, caption, alt }` to order and caption photos. Unlisted photos still appear afterwards. |
    | `labels`   |   | Friendly names for files or boards: `{ "motor-mount.step": "Motor Mount", "main-board": "Main board" }` |
@@ -86,10 +89,10 @@ deploys it to GitHub Pages. Visitors' browsers never have to parse a STEP file.
 
 ## Personal details, résumé and About page
 
-- Name, email, GitHub, LinkedIn and the default home view: `src/data/site.ts`. LinkedIn is hidden while
+- Name, email, location, GitHub, LinkedIn, the default home view and the About page's **Tools & skills**: `src/data/site.ts`. LinkedIn is hidden while
   `linkedin` is `''`; paste your profile URL there to show the link on the About page.
 - Résumé: replace `public/resume.pdf` (keep the file name)
-- About page text and skills: `src/pages/about.astro`
+- About page bio text: `src/pages/about.astro`
 
 ## 2D / 3D home view
 

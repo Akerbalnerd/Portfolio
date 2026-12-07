@@ -2,13 +2,25 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { site, url } from '../data/site';
+import { getProjects } from '../lib/projects';
 
-// Edit this page to tell your story. Keep it short: admissions readers skim.
-const skills = [
-  { group: 'Mechanical design', items: ['Onshape', 'Fusion 360', 'SolidWorks', 'GD&T basics', 'FDM 3D printing'] },
-  { group: 'Electronics', items: ['KiCad', 'Schematic capture', '2-layer PCB layout', 'SMD soldering', 'Oscilloscope & multimeter'] },
-  { group: 'Software', items: ['C / C++ (AVR, Arduino)', 'Python', 'Git', 'Embedded debugging'] },
-];
+// Edit the text below to tell your story. Tools & skills come from `skills` in src/data/site.ts.
+const projects = await getProjects();
+const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+const usedIn = (tool: string) => projects.filter((p) => p.data.tools.some((t) => norm(t) === norm(tool)));
+
+// Group consecutive items that share a note, e.g. "Python · Arduino · C++ — reading & working knowledge".
+const skills = site.skills.map((a) => {
+  const groups: { names: string[]; note?: string }[] = [];
+  for (const it of a.items) {
+    const last = groups[groups.length - 1];
+    if (last && it.note && last.note === it.note) last.names.push(it.name);
+    else groups.push({ names: [it.name], note: it.note });
+  }
+  const seen = new Set<string>();
+  const used = a.items.flatMap((it) => usedIn(it.name)).filter((p) => !seen.has(p.id) && seen.add(p.id));
+  return { area: a.area, groups, used };
+});
 ---
 
 <Base title="About" description={`About ${site.name}: ${site.tagline}`} exit={{ href: url(), label: "About" }}>
@@ -35,21 +47,35 @@ const skills = [
           are proudest of.</em>
         </p>
 
-        <h2>Skills &amp; tools</h2>
-        <div class="skills">
+        <h2 id="skills-h">Tools &amp; skills</h2>
+        <dl class="skills" aria-labelledby="skills-h">
           {
-            skills.map((s) => (
-              <div>
-                <h3>{s.group}</h3>
-                <ul class="chips" role="list">
-                  {s.items.map((i) => (
-                    <li class="chip">{i}</li>
+            skills.map((a) => (
+              <div class="skill">
+                <dt>{a.area}</dt>
+                <dd>
+                  {a.groups.map((g) => (
+                    <p class="skill-line">
+                      <span class="tool">{g.names.join(' · ')}</span>
+                      {g.note && <span class="note"> — {g.note}</span>}
+                    </p>
                   ))}
-                </ul>
+                  {a.used.length > 0 && (
+                    <p class="used">
+                      Used in{' '}
+                      {a.used.map((p, i) => (
+                        <>
+                          {i > 0 && ', '}
+                          <a href={url(`projects/${p.id}/`)}>{p.data.title}</a>
+                        </>
+                      ))}
+                    </p>
+                  )}
+                </dd>
               </div>
             ))
           }
-        </div>
+        </dl>
       </section>
 
       <aside class="card" aria-labelledby="contact-h">
@@ -85,28 +111,46 @@ const skills = [
     align-items: start;
   }
   .skills {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .skill {
     display: grid;
-    gap: 1.2rem;
+    grid-template-columns: 9rem 1fr;
+    gap: 0.4rem 1.2rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
   }
-  .skills h3 {
-    font-family: var(--font-body);
-    font-size: 0.95rem;
+  .skill dt {
+    font-size: 0.78rem;
     font-weight: 600;
-    margin: 0 0 0.5rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 0.2rem;
   }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    list-style: none;
-    padding: 0;
+  .skill dd {
     margin: 0;
   }
-  .chips li::marker {
-    content: none;
-  }
-  .chips li {
+  .skill-line {
     margin: 0;
+  }
+  .tool {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .note {
+    color: var(--ink-2);
+  }
+  .used {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  @media (max-width: 520px) {
+    .skill {
+      grid-template-columns: 1fr;
+    }
   }
   .card {
     position: sticky;
