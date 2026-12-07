@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 import { unzipSync, zipSync } from 'fflate';
 
 const require = createRequire(import.meta.url);
-const PIPELINE_VERSION = '7';
+const PIPELINE_VERSION = '8';
 const ROOT = process.cwd();
 const PROJECTS = join(ROOT, 'projects');
 const OUT = join(ROOT, 'public', 'generated');
@@ -222,9 +222,22 @@ function prefixIds(svg, prefix) {
     .replace(/url\(#([^)]+)\)/g, `url(#${prefix}-$1)`);
 }
 
+// Gerber X2 attributes (e.g. KiCad's "-CuIn1.gbr") identify layers that filename matching misses.
+function x2Layer(data) {
+  const m = /%TF\.FileFunction,([^*%]+)\*?%/.exec(Buffer.from(data).subarray(0, 4096).toString('latin1'));
+  if (!m) return {};
+  const [fn, ...rest] = m[1].split(',');
+  const sideOf = (v) => (v === 'Top' ? 'top' : v === 'Bot' ? 'bottom' : v === 'Inr' ? 'inner' : null);
+  const map = { Copper: 'copper', Soldermask: 'soldermask', Legend: 'silkscreen', Paste: 'solderpaste' };
+  if (fn === 'Profile') return { type: 'outline', side: 'all' };
+  if (!map[fn]) return {};
+  const side = sideOf(fn === 'Copper' ? rest[1] : rest[0]);
+  return side ? { type: map[fn], side } : {};
+}
+
 async function renderGerbers(files, id) {
   const stackup = require('pcb-stackup');
-  const layers = files.map(({ name, data }) => ({ filename: name, gerber: Buffer.from(data) }));
+  const layers = files.map(({ name, data }) => ({ filename: name, gerber: Buffer.from(data), ...x2Layer(data) }));
   const s = await stackup(layers, {
     id,
     useOutline: true,

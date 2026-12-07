@@ -24,9 +24,11 @@ const typeLabel: Record<string, string> = {
 const sideOrder: Record<string, number> = { top: 0, inner: 1, bottom: 2, all: 3 };
 const typeOrder = ['copper', 'soldermask', 'silkscreen', 'solderpaste', 'outline', 'drill', 'drawing'];
 const layers = (g?.layers ?? [])
-  .map((l, i) => ({ ...l, i, label: `${l.side === 'all' ? '' : l.side[0].toUpperCase() + l.side.slice(1) + ' '}${(typeLabel[l.type] ?? l.type).toLowerCase()}` }))
+  .map((l, i) => ({ ...l, i, label: `${!l.side || l.side === 'all' ? '' : l.side[0].toUpperCase() + l.side.slice(1) + ' '}${(typeLabel[l.type] ?? l.type).toLowerCase()}` }))
   .map((l) => ({ ...l, label: l.label[0].toUpperCase() + l.label.slice(1) }))
   .sort((a, b) => (sideOrder[a.side] ?? 9) - (sideOrder[b.side] ?? 9) || typeOrder.indexOf(a.type) - typeOrder.indexOf(b.type));
+const inner = layers.filter((l) => l.side === 'inner' && l.type === 'copper');
+if (inner.length > 1) inner.forEach((l, n) => (l.label = `${l.label} ${n + 1}`));
 
 const tabs = [
   board.model && { key: '3d', label: '3D board' },
