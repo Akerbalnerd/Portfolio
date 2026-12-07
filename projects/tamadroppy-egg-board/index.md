@@ -10,9 +10,30 @@ duration: 2 weeks
 tools: [KiCad, Onshape, Arduino, C++]
 cover: board-render.jpg
 photos:
+  - file: IMG_5514.jpeg
+    caption: About to present the golden egg to the group that won the egg drop.
+    alt: Ruzgar standing in a parking lot at sunset holding a large golden egg trophy
   - file: board-render.jpg
     caption: KiCad 3D render of my board, with the XIAO nRF52840, ADXL375 accelerometer and microSD socket on a single 4-layer PCB.
     alt: 3D render of a small green circuit board with a microcontroller module, a microSD card socket and an accelerometer chip
+  - file: IMG_1815.jpeg
+    caption: A finished board held up in front of its KiCad 3D render.
+    alt: A hand holding a small assembled circuit board in front of a monitor showing a large 3D render of the same board
+  - file: IMG_1882.jpeg
+    caption: Applying solder paste to the bare boards through a stencil.
+    alt: Several bare green circuit boards taped in place under a metal solder-paste stencil on a wooden cutting board
+  - file: IMG_1891.jpeg
+    caption: Four boards after assembly.
+    alt: Four assembled green circuit boards in a row, each with a Seeed Studio XIAO module and a microSD socket
+  - file: IMG_1794.jpeg
+    caption: Close-up of an assembled board, with the XIAO nRF52840 module and the ADXL375 accelerometer (U2).
+    alt: Close-up of a green circuit board with a Seeed Studio XIAO nRF52840 module, a small accelerometer chip and resistors
+  - file: IMG_1813.jpeg
+    caption: First power-up with the OLED display and battery connected.
+    alt: A hand holding the circuit board with a small blue OLED display showing text and a battery attached by red and black wires
+  - file: IMG_1829.jpeg
+    caption: The finished egg in its 3D-printed housing, showing a happy face on the display.
+    alt: A hand holding a dark green 3D-printed egg with a small screen showing a smiling cartoon egg
 labels:
   egg-housing-v5.step: Egg housing, revision V5
 links:
@@ -35,6 +56,13 @@ The original build wires several off-the-shelf breakout modules together inside 
 [forked the project](https://github.com/Akerbalnerd/TamaDroppy) to make it easier to assemble. I designed a
 small purpose-built circuit board that replaces most of that wiring, then adapted the housing and
 firmware to match.
+
+## Why I built it
+
+I built these eggs to run an egg-drop challenge for my scout troop. I wanted to challenge the other scouts
+to think outside the box and design the best egg-protection contraption they could. To push them to be as
+creative as possible, I wrote the rules with purpose-built loopholes and tricks for them to discover. At the
+end, I presented a golden egg to the group that won.
 
 ## My contributions
 
