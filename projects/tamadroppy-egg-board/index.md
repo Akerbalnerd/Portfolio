@@ -1,12 +1,12 @@
 ---
-title: TamaDroppy Egg Board
+title: Digital Egg Drop Circuit Board
 date: 2026-08-12
 summary: A custom 4-layer circuit board and revised housing for TamaDroppy, CNC Kitchen's open-source "digital egg" that measures the g-forces of an egg-drop challenge.
 color: "#e3a72f"
 tags: [PCB, CAD, Embedded]
 role: PCB design, housing revision & firmware fix, building on CNC Kitchen's open-source design
-status: Gerbers ready for fabrication
-duration: 1 month
+status: Dropped!
+duration: 2 weeks
 tools: [KiCad, Onshape, Arduino, C++]
 cover: board-render.jpg
 photos:
@@ -57,9 +57,7 @@ firmware to match.
 
 ## What I learned
 
-_Placeholder: add a few sentences in your own words. For example: what was hardest about fitting
-everything onto a small 4-layer board, how you tracked down the SD-card bug, or what you'd change in the
-next revision._
+When I first started this project, I thought it would be relatively easy, the code was already written and the wiring seemed simple enough to cram into a small and purpose built circuit board. I was wrong. I learned that even though this was a relatively easy project for my standards, it still came with a lot of challenges that I didn't expect and this taught me to not underestimate a project even if I already had all of the skills to get it done.
 
 ## Credits & license
 
