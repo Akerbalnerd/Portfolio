@@ -38,7 +38,6 @@ export const site = {
         { name: 'C++', note: 'reading & working knowledge' },
       ],
     },
-    { area: 'Editor', items: [{ name: 'VS Code' }] },
   ] as SkillArea[],
 };
 

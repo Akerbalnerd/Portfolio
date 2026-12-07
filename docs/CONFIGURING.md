@@ -96,7 +96,6 @@ skills: [
       { name: 'C++', note: 'reading & working knowledge' },
     ],
   },
-  { area: 'Editor', items: [{ name: 'VS Code' }] },
 ],
 ```
 
@@ -104,7 +103,7 @@ skills: [
   "Python · Arduino · C++ — reading & working knowledge".
 - To add a new area, copy one `{ area: …, items: [ … ] },` line and edit it.
 - If a project lists the same tool name in its `tools:` front-matter (see section 4), the About page adds a
-  "Used in …" link to that project automatically. Capitals and spaces don't matter: `VS Code` matches `vscode`.
+  "Used in …" link to that project automatically. Capitals and spaces don't matter: `KiCad` matches `kicad`.
 
 ---
 
