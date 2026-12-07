@@ -15,6 +15,11 @@ export const site = {
   /** Path inside /public. Replace public/resume.pdf with your own CV. */
   resume: 'resume.pdf',
   location: 'Your city, Country',
+  /**
+   * Which home-page view first-time visitors see: '2d' (flat folder tabs) or '3d' (immersive cabinet).
+   * A visitor's own choice from the 2D/3D toggle is remembered in a cookie and wins over this.
+   */
+  defaultView: '2d' as '2d' | '3d',
 };
 
 /** Build a URL that respects the configured base path (e.g. /Portfolio/). */

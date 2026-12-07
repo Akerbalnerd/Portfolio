@@ -90,6 +90,24 @@ deploys it to GitHub Pages. Visitors' browsers never have to parse a STEP file.
 - Résumé: replace `public/resume.pdf` (keep the file name)
 - About page text and skills: `src/pages/about.astro`
 
+## 2D / 3D home view
+
+The home page can show the project folders in two ways: **2D** (flat folder tabs) or **3D** (an
+immersive filing-cabinet drawer you flip through; click the front folder to open the project). Visitors
+switch with the **2D | 3D** toggle next to the tag filters. Tag filters work in both views.
+
+- **Your default:** set `defaultView: '2d'` or `'3d'` in `src/data/site.ts`. First-time visitors see this.
+- **Visitor's choice:** clicking the toggle saves a first-party cookie `eng_view=2d|3d` for one year
+  (`Path=/`, `SameSite=Lax`, `Secure` over HTTPS). It is host-only, so it isn't shared with other
+  subdomains. Returning visitors get their last choice.
+- **One-off link override:** `?view=3d` or `?view=2d` in the URL wins for that page load but isn't saved.
+- **Fallbacks:** browsers without WebGL always get 2D (the 3D button is disabled). With
+  *prefers-reduced-motion*, a `'3d'` site default falls back to 2D. An explicit choice is still respected,
+  with animations turned off.
+
+Precedence: `?view=` → cookie → `defaultView`. The 3D code (`src/scripts/cabinet3d.ts`) is only downloaded
+when the 3D view is shown.
+
 ## Local development
 
 Requires Node 20+.

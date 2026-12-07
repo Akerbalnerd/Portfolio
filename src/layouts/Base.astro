@@ -33,6 +33,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <slot name="head" />
   </head>
   <body style={accent ? `--project: ${accent}` : undefined}>
     <a class="skip-link" href="#main">Skip to content</a>

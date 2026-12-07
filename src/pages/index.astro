@@ -18,6 +18,24 @@ const stats = projects.reduce(
 ---
 
 <Base>
+  <script is:inline slot="head" define:vars={{ def: site.defaultView }}>
+    // Pick the cabinet view before first paint: ?view= override > eng_view cookie > site default.
+    (function () {
+      var d = document.documentElement;
+      var gl = false;
+      try {
+        var c = document.createElement('canvas');
+        gl = !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      } catch (e) {}
+      if (!gl) d.dataset.nogl = '';
+      var q = new URLSearchParams(location.search).get('view');
+      var m = document.cookie.match(/(?:^|;\s*)eng_view=(2d|3d)/);
+      var v = q === '2d' || q === '3d' ? q : m ? m[1] : def;
+      // Reduced motion only overrides the default, never an explicit choice.
+      if (!q && !m && v === '3d' && matchMedia('(prefers-reduced-motion: reduce)').matches) v = '2d';
+      d.dataset.view = gl ? v : '2d';
+    })();
+  </script>
   <section class="hero wrap">
     <p class="eyebrow">Engineering portfolio</p>
     <h1>{site.name}</h1>
