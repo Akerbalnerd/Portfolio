@@ -9,7 +9,7 @@ tags:
 - Prototyping
 role: Independent maker
 status: Ongoing project collection
-draft: false
+draft: true
 tools:
 - Onshape
 - 3D printing
