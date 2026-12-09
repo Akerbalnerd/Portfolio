@@ -1,6 +1,6 @@
 ---
 title: School 3D Printer Repair
-date: '2026-12-08'
+date: '2024-08-10'
 summary: Diagnosed and repaired a teacher’s 3D printer in a paid technical assignment.
 color: '#0e7490'
 tags:

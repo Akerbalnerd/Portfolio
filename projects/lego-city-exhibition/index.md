@@ -9,7 +9,7 @@ tags:
 - Model Making
 role: Builder and exhibitor
 status: Built and exhibited
-draft: false
+draft: true
 ---
 
 ## Overview

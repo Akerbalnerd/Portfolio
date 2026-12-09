@@ -1,6 +1,6 @@
 ---
 title: Building My Own Computer
-date: '2026-12-08'
+date: '2021-03-30'
 summary: Assembled my own computer by fifth grade, exploring how computer hardware fits together.
 color: '#7c3aed'
 tags:

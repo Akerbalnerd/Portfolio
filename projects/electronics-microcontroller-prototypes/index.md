@@ -9,7 +9,7 @@ tags:
 - Embedded Systems
 role: Independent maker
 status: Ongoing project collection
-draft: false
+draft: true
 tools:
 - KiCad
 ---

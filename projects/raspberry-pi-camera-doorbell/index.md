@@ -9,7 +9,7 @@ tags:
 - Electronics
 role: Independent maker
 status: Built
-draft: false
+draft: true
 tools:
 - Raspberry Pi
 order: 3
