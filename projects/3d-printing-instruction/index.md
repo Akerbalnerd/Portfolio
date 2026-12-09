@@ -1,6 +1,6 @@
 ---
 title: Teaching 3D Printing
-date: '2026-12-08'
+date: '2026-01-01'
 summary: Paid instruction helping teenagers learn to use 3D printing.
 color: '#2f8f5b'
 tags:
@@ -22,5 +22,3 @@ Teaching a technical skill requires explaining ideas in a way that makes sense t
 
 ## What I learned
 Sharing what I know is another way for me to use engineering. Teaching also gives me a reason to think about which parts of a process are easy to understand and which parts need a better explanation.
-
-*Portfolio documentation date: December 2026. Original project dates will be added when confirmed.*
