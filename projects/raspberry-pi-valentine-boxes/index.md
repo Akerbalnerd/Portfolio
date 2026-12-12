@@ -1,26 +1,21 @@
 ---
-title: Raspberry Pi Valentine Boxes
-date: '2026-12-08'
-summary: Programming Raspberry Pi-based Valentine boxes for a creative, physical computing project.
+title: Raspberry Pi Valentine Box
+date: '2020-02-14'
+summary: A fourth-grade Valentine's Day box with a Raspberry Pi and a screen inside, which the whole class ended up playing games on.
 color: '#be185d'
 tags:
 - Software
 - Embedded Systems
 - Creative Technology
-role: Independent maker
-status: Built
-draft: true
+role: Solo project
+status: Built, class loved it
 tools:
 - Raspberry Pi
+draft: true
 ---
 
 ## Overview
-I made Raspberry Pi-programmed Valentine boxes. I enjoyed taking a familiar school activity and adding a computing component to it, turning a simple object into something that involved code and hardware.
-
-## Design
-The project combined physical construction and programming. It is an early example of my interest in building things that do more than a conventional object.
+For Valentine's Day in fourth grade, instead of a normal decorated box, I put a **Raspberry Pi Model B+** in a cardboard case with a small TFT screen on top as a HAT. I played games on it in class on Valentine's Day, and the entire class loved it.
 
 ## What I learned
-Small creative projects can be a good way to explore engineering because they give you a reason to make software interact with something physical. They also make it easier to experiment without needing a large or complicated system.
-
-*Portfolio documentation date: December 2026. Original project dates will be added when confirmed.*
+It was a simple project, but it was one of the first times something I built got a reaction from a whole room of people, and that was a big part of what got me hooked on making things.

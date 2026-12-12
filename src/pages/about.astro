@@ -29,22 +29,50 @@ const skills = site.skills.map((a) => {
       <p class="eyebrow">About</p>
       <h1>Hi, I'm {site.name}.</h1>
       <p class="lede">
-        I'm a student who likes to design physical things and then actually build them — modelling parts in CAD, laying out
-        circuit boards, and writing the firmware that ties them together.
+        I'm in 11th grade in the AICE Cambridge program at Juanita High School in Kirkland, Washington. I design circuit
+        boards, CAD models and the code that runs them, and then I actually build the thing.
       </p>
     </header>
 
     <div class="grid">
       <section class="prose" aria-labelledby="story">
-        <h2 id="story">What I do</h2>
+        <h2 id="story">How I got here</h2>
         <p>
-          Most of my projects start with a problem I run into — a motor that needs mounting, a robot that needs a sensor
-          board — and end with a part on my desk. I keep this site as a filing cabinet of that work: every project folder
-          contains the original CAD and PCB files, rendered so you can explore them in 3D right in the browser.
+          My dad has a degree in physics and he's a maker too, so I grew up around people building things. The thing that
+          really got me started, though, was a sushi dinner when I was around seven. One of my friends mentioned that he
+          wanted a desktop 3D printer, an XYZprinting da Vinci miniMaker, and as soon as I saw it I wanted one too. I got one
+          that winter and I've been printing ever since, first upgrading to a Creality CR-10S Pro and now a Bambu Lab P1S.
         </p>
         <p>
-          <em>Replace this text with your own story: what got you into engineering, what you want to study, and what you
-          are proudest of.</em>
+          From there it kept growing. In fourth grade I started programming Raspberry Pis, in fifth grade I built my own
+          computer, and these days most of my projects involve designing my own circuit boards in KiCad, modelling parts in
+          Onshape and writing the firmware to make them work.
+        </p>
+
+        <h2 id="now">What I'm working on now</h2>
+        <p>
+          The project I'm proudest of right now is a <a href={url('projects/smart-ring-audio-energy-research/')}>smart ring</a>
+          that I'm researching with my mentor Maya Doerr, an electrical engineering PhD student at UCLA. My first board for it
+          had a BGA chip, microvias and 0201 parts, and it would've cost around $600 to make. I redesigned it so I could
+          assemble it by hand, and that taught me more about designing for what you can actually build than any project
+          before it.
+        </p>
+        <p>
+          I'm also building a <a href={url('projects/electric-bike-conversion/')}>pedal-by-wire electric bike</a>, where the
+          pedals drive a generator instead of a chain, and I'm second in command of the electronics group on
+          <a href={url('projects/first-robotics-electronics/')}>FRC team 5827, Code Purple</a>, where I'm designing a cheaper
+          version of the CANcoder for the team.
+        </p>
+
+        <h2 id="next">Where I'm headed</h2>
+        <p>
+          I want to double major in Electrical Engineering and Particle Physics in college (or Electrical Engineering and
+          Physics if that isn't offered). I like that electrical engineering lets me build things with my hands and physics
+          explains why they work, and I want to keep doing both.
+        </p>
+        <p>
+          This site is a filing cabinet of my work. Every folder has the write-up, photos, and where I have them, the original
+          CAD and PCB files, rendered in 3D right in your browser.
         </p>
 
         <h2 id="skills-h">Tools &amp; skills</h2>

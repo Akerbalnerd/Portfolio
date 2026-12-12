@@ -7,7 +7,7 @@ export const site = {
   tagline: 'Engineering portfolio — mechanical design, PCBs & embedded systems',
   /** One or two sentences introducing yourself on the home page. */
   intro:
-    'I design things that can be built: CAD models that get printed and machined, and circuit boards that get fabricated, soldered and programmed. Each folder below is a project — open one to explore the 3D models, PCB layouts and photos.',
+    "I design circuit boards, CAD models and code, and then I actually build the thing. Each folder below is a project, open one to see the write-up, photos, and the 3D models and PCBs where I have them.",
   description: 'Engineering projects: 3D CAD models, PCB designs and build write-ups.',
   email: 'ruzgar.kilicli@outlook.com',
   github: 'https://github.com/Akerbalnerd',
@@ -27,17 +27,32 @@ export const site = {
    * A tool links to any project that lists the same name in its `tools:` front-matter.
    */
   skills: [
-    { area: 'CAD', items: [{ name: 'Onshape', note: 'primary tool' }] },
+    { area: 'CAD', items: [{ name: 'Onshape', note: 'primary tool' }, { name: 'OpenRocket' }] },
     { area: 'PCB design', items: [{ name: 'KiCad' }] },
+    {
+      area: '3D printing',
+      items: [{ name: '3D printing', note: 'since I was 7, now on a Bambu Lab P1S' }],
+    },
+    {
+      area: 'Microcontrollers',
+      items: [
+        { name: 'nRF54L15', note: 'designed into my own boards' },
+        { name: 'RP2040', note: 'designed into my own boards' },
+        { name: 'RP2350', note: 'e-bike controller' },
+        { name: 'Raspberry Pi', note: 'since 4th grade' },
+      ],
+    },
     {
       area: 'Programming',
       items: [
         { name: 'Rust', note: 'most experienced' },
+        { name: 'Swift', note: 'iOS apps with SwiftUI' },
         { name: 'Python', note: 'reading & working knowledge' },
         { name: 'Arduino', note: 'reading & working knowledge' },
         { name: 'C++', note: 'reading & working knowledge' },
       ],
     },
+    { area: 'Biology', items: [{ name: 'Benchling', note: 'plasmid design' }] },
   ] as SkillArea[],
 };
 

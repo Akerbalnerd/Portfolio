@@ -1,24 +1,20 @@
 ---
 title: TSA Animatronics
-date: '2026-12-08'
-summary: Animatronics work through Technology Student Association engineering projects.
+date: '2024-09-01'
+summary: An animatronic box, 15 in × 3 ft × 4 ft, where I built the electronics, mechanics and shell. Placed 4th at state.
 color: '#be185d'
 tags:
 - Robotics
 - Mechanical Design
+- Electronics
 - TSA
-role: Competition project participant
-status: Details pending review
+role: Electronics, mechanics and shell
+status: 4th place at state
 draft: true
 ---
 
 ## Overview
-Animatronics is one of the engineering projects I have worked on through TSA. It interests me because it brings physical motion, mechanical design and electronics together in a creative way.
+For the TSA Animatronics event I built a 15 in × 3 ft × 4 ft animatronic box. I did the electronics, the mechanics and the shell, and it placed **4th at state**.
 
-## Engineering focus
-An animatronic design raises questions about how motion is created and controlled, how mechanical parts are integrated and how the desired behavior is translated into a physical system.
-
-## My contribution
-I want to document the actual design, the parts I worked on and how the project was tested, while clearly distinguishing my work from any work done by teammates.
-
-*Portfolio documentation date: December 2026. Original project dates will be added when confirmed.*
+## What I learned
+Animatronics is a good mix of everything, the mechanisms have to move the right way, the electronics have to drive them reliably, and the shell has to hide all of it while still looking good.

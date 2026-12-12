@@ -1,29 +1,21 @@
 ---
 title: Raspberry Pi Camera Doorbell
-date: '2026-12-08'
-summary: An early independent project combining a camera, a Raspberry Pi and programming to create an electronic doorbell.
+date: '2020-04-01'
+summary: A Raspberry Pi camera I set up in fourth grade so I could see what was going on in the hallway while doing school from my bedroom.
 color: '#0e7490'
 tags:
 - Embedded Systems
 - Software
 - Electronics
-role: Independent maker
+role: Solo project
 status: Built
-draft: true
 tools:
 - Raspberry Pi
-order: 3
+draft: true
 ---
 
 ## Overview
-I built an automatic camera doorbell using a Raspberry Pi. It was one of my early projects where I could combine a physical device with software instead of just writing a program on a computer.
-
-## Design
-The Raspberry Pi and camera were the starting point for the system. The project gave me a practical reason to connect hardware to software and think about how a device responds to something happening in the real world.
+In fourth grade, during COVID, I was doing all of my school from my bedroom and I wanted to be able to see what was going on in the hallway. So I built a camera "doorbell" with a **Raspberry Pi Model B+** and a camera, which let me check the hallway without getting up.
 
 ## What I learned
-Projects like this helped develop my interest in embedded systems. I enjoy the process of taking an everyday idea and figuring out how to make electronics and code work together to solve it.
-
-The doorbell is separate from my current audio-compression research; that research grew out of my broader interest in embedded devices.
-
-*Portfolio documentation date: December 2026. Original project dates will be added when confirmed.*
+This was one of my first projects where the code actually did something in the real world instead of just running on a screen, and it ended up being genuinely useful. Projects like this are a big part of why I got into embedded systems.

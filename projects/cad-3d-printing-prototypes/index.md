@@ -1,14 +1,14 @@
 ---
 title: 'CAD and 3D Printing: Prototype Collection'
 date: '2026-12-08'
-summary: A collection of independent CAD, digital fabrication and 3D-printing work developed over time.
+summary: A collection of smaller designs I've modelled and 3D printed over the years.
 color: '#3d6fd8'
 tags:
 - CAD
 - 3D Printing
 - Prototyping
-role: Independent maker
-status: Ongoing project collection
+role: Solo projects
+status: Ongoing collection
 draft: true
 tools:
 - Onshape
@@ -16,14 +16,7 @@ tools:
 ---
 
 ## Overview
-I have been using 3D printing since I was around seven. I enjoy the process of turning a design on a screen into a real object and exploring the connection between digital design and manufacturing.
+I've been 3D printing since I was around seven, starting on an XYZprinting da Vinci miniMaker, then a Creality CR-10S Pro, and now a Bambu Lab P1S. This page is a collection of the smaller things I've designed in Onshape and printed that don't need their own page.
 
-## Design and fabrication
-My projects include CAD and 3D-printed prototypes. I am interested in how the shape of a part, its intended use and the limits of the manufacturing process influence the design.
-
-## What I learned
-Digital fabrication is useful because a design can be revised and tested as many times as needed. It gives me a practical way to learn about geometry, materials and mechanical design through the objects I make.
-
-This page is intended as a collection of smaller designs rather than a claim about one particular prototype.
-
-*Portfolio documentation date: December 2026. Original project dates will be added when confirmed.*
+## Why I like it
+The best part of 3D printing is how fast you can go from an idea to something in your hand. If a part doesn't fit or breaks, I can change the model and have a new one printed in a few hours, so I learn a lot just by making something, seeing what's wrong with it, and trying again.
