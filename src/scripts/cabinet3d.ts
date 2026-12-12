@@ -493,7 +493,8 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
     post.position.set(s * 0.52, 0.36, fz + 0.05);
     drawer.add(post);
   }
-  drawer.add(box(1.1, 0.34, 0.03, chrome, 0, 0.78, fz + 0.01, 0.01));
+  const labelHolder = box(1.1, 0.34, 0.03, chrome, 0, 0.78, fz + 0.01, 0.01);
+  drawer.add(labelHolder);
   const years = PROJECTS.map((p) => +p.year).filter(Boolean);
   const span = years.length ? (Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)}–${Math.max(...years)}`) : '';
   const labelCard = new THREE.Mesh(
@@ -530,20 +531,25 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
   }
 
   /* ---------------------------------------------------------------- */
-  /* Desk cards on top of the cabinet (About, Résumé)                   */
+  /* Label cards on the drawer front (About, Résumé)                    */
+  /* They flank the "Projects" plate, in front of every folder, so the  */
+  /* folders standing in the drawer can never cover them.               */
   /* Each card is mirrored by a real <a> overlaid on its screen footprint */
   /* ---------------------------------------------------------------- */
-  const CARD_W = 1.15, CARD_H = 0.52, CARD_TILT = -0.32;
+  const CARD_W = 0.95, CARD_H = 0.43;
+  /** Level with the "Projects" plate, out at the ends of the drawer front. */
+  const LABEL_Y = 0.78;
   const deskLinks = [...root.querySelectorAll('[data-desk-link]')];
   const deskCards = deskLinks.map((a, k) => {
     const accent = a.dataset.color || '#dca33a';
     const g = new THREE.Group();
-    const x = (k - (deskLinks.length - 1) / 2) * 2.5;
-    g.position.set(x, CAB_TOP, -3.05);
-    g.rotation.y = -x * 0.05;
+    const x = (k - (deskLinks.length - 1) / 2) * 2.52;
+    // The card's own origin is its bottom edge, so centre it on LABEL_Y.
+    g.position.set(x, LABEL_Y - CARD_H / 2, fz + 0.03);
     const pivot = new THREE.Group();
-    pivot.rotation.x = CARD_TILT;
     g.add(pivot);
+    // Chrome label holder behind the card, matching the drawer's "Projects" plate.
+    pivot.add(box(CARD_W + 0.08, CARD_H + 0.07, 0.025, chrome, 0, CARD_H / 2, -0.012, 0.01));
     const body = box(CARD_W, CARD_H, 0.03, new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: 0.85 }), 0, CARD_H / 2, 0, 0.008);
     pivot.add(body);
     const face = new THREE.Mesh(
@@ -567,9 +573,7 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
     );
     face.position.set(0, CARD_H / 2, 0.017);
     pivot.add(face);
-    // small steel foot the card leans in
-    g.add(box(CARD_W * 0.7, 0.05, 0.12, steelInner, 0, 0.025, 0.02, 0.01));
-    cabinet.add(g);
+    drawer.add(g);
     const card = { a, g, pivot, lift: 0, target: 0 };
     const on = () => { card.target = 1; requestRender(); };
     const off = () => { card.target = 0; requestRender(); };
@@ -579,6 +583,18 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
     a.addEventListener('blur', off);
     return card;
   });
+  /**
+   * Space the label cards across the drawer front. A narrow window doesn't show the
+   * whole drawer, so there the two cards close up around the middle and the decorative
+   * "Projects" plate steps aside rather than letting About and Résumé run off-screen.
+   */
+  function layoutDeskCards() {
+    const narrow = camera.aspect < 1;
+    const spread = narrow ? 1.26 : 2.52;
+    deskCards.forEach((c, k) => { c.g.position.x = (k - (deskCards.length - 1) / 2) * spread; });
+    labelHolder.visible = labelCard.visible = !narrow;
+  }
+
   const corner = new THREE.Vector3();
   function placeDeskLinks() {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -661,7 +677,20 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
   /* ---------------------------------------------------------------- */
   /* Layout                                                            */
   /* ---------------------------------------------------------------- */
+  /**
+   * How high the folders sit in the drawer. Negative sinks them, which keeps their
+   * tabs clear of the About and Résumé cards on top of the cabinet behind them.
+   * The drawer front hides the sunk part, so don't go below about -0.3.
+   */
+  const FOLDER_Y = -0.2;
   const zActive = (a) => -0.05 - a * 0.13;
+  /**
+   * Folders you have already flipped past pile toward the front of the drawer. Past
+   * FLIP_Z_MAX they compress into a thin band instead of leaning out over the drawer
+   * front, which would put them outside the cabinet and over the About / Résumé plates.
+   */
+  const FLIP_Z_MAX = 0.12;
+  const flipZ = (z) => (z <= FLIP_Z_MAX ? z : FLIP_Z_MAX + (1 - Math.exp(-(z - FLIP_Z_MAX) * 1.6)) * 0.07);
   const tmpE = new THREE.Euler();
   const tmpQ = new THREE.Quaternion();
   const tmpV = new THREE.Vector3();
@@ -672,8 +701,8 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
   function drawerPose(f, r, out) {
     const d = r - rank;
     const za = zActive(rank);
-    let z, tilt, y = 0.01;
-    if (d < 0) { z = za + 0.2 + (-d - 1) * 0.17; tilt = 0.5; }
+    let z, tilt, y = FOLDER_Y;
+    if (d < 0) { z = flipZ(za + 0.2 + (-d - 1) * 0.17); tilt = 0.5; }
     else if (d === 0) { z = za; tilt = -0.15; }
     else { z = za - 0.36 - (d - 1) * 0.2; tilt = -0.06; }
     if (hovered === f.i && openIndex < 0) y += d === 0 ? 0.17 : 0.1;
@@ -867,6 +896,7 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
     camera.aspect = w / h;
     camera.fov = camera.aspect < 0.8 ? 40 : 32;
     camera.updateProjectionMatrix();
+    layoutDeskCards();
     requestRender();
   }
   const ro = new ResizeObserver(resize);
@@ -939,8 +969,9 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
       const tgt = openIndex >= 0 ? 0 : c.target;
       c.lift += (tgt - c.lift) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 12));
       if (Math.abs(tgt - c.lift) > 1e-3) moving = true;
-      c.pivot.position.y = c.lift * 0.07;
-      c.pivot.rotation.x = CARD_TILT + c.lift * 0.12;
+      // Hovering eases the card up and out of its holder.
+      c.pivot.position.y = c.lift * 0.035;
+      c.pivot.position.z = c.lift * 0.045;
     }
     placeDeskLinks();
 

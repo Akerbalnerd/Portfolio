@@ -56,7 +56,7 @@ and save. Keep the quotes and the trailing commas.
 | `linkedin` | LinkedIn profile URL. **Leave as `''` to hide the link.** | `''` (hidden) |
 | `resume` | File name of your résumé inside `public/`. | `'resume.pdf'` |
 | `description` | Short description used by search engines and link previews. | |
-| `defaultView` | What first-time visitors see on the home page: `'3d'` (the cabinet) or `'2d'` (the folder grid). | `'3d'` |
+| `defaultView` | What first-time visitors see on the home page: `'3d'` (the cabinet) or `'2d'` (the folder grid). | `'2d'` |
 | `skills` | The **Tools & skills** list on the About page (see below). | |
 
 > Your location also appears on the placeholder `public/resume.pdf`. When you replace that file with your

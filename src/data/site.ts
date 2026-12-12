@@ -20,7 +20,7 @@ export const site = {
    * Which home-page view first-time visitors see: '2d' (folder grid) or '3d' (immersive cabinet).
    * A visitor's own choice from the 2D/3D toggle is remembered in a cookie and wins over this.
    */
-  defaultView: '3d' as '2d' | '3d',
+  defaultView: '2d' as '2d' | '3d',
   /**
    * "Tools & skills" on the About page. One row per area.
    * Items that share the same `note` are shown together, followed by that note.
