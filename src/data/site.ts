@@ -4,7 +4,7 @@
 export const site = {
   name: 'Ruzgar Kilicli',
   /** Short description used for link previews of the About page. */
-  tagline: 'Engineering portfolio — mechanical design, PCBs & embedded systems',
+  tagline: 'Engineering portfolio: mechanical design, PCBs and embedded systems',
   /** One line under your name on the home page (2D view) saying who you are. */
   intro:
     "I'm in 11th grade at Juanita High School in Kirkland, Washington. I design circuit boards, CAD models and code, and then I actually build the thing.",

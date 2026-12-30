@@ -51,8 +51,8 @@ draft: false
 
 ## Overview
 
-**TamaDroppy** is a "digital egg" for egg-drop challenges, created by **Stefan Hermann
-([CNC Kitchen](https://github.com/CNCKitchen/TamaDroppy))**. Instead of a real egg, you drop a 3D-printed egg
+TamaDroppy is a "digital egg" for egg-drop challenges, created by Stefan Hermann
+([CNC Kitchen](https://github.com/CNCKitchen/TamaDroppy)). Instead of a real egg, you drop a 3D-printed egg
 that contains a high-g accelerometer. It records the peak impact, shows a face on a tiny OLED screen
 (happy, crying, cracked…) depending on how hard it landed, and logs the data to an SD card. The original
 concept, egg design and Arduino firmware are CNC Kitchen's work.
@@ -78,7 +78,7 @@ encouraged."*
 
 | Rule | Loophole |
 |---|---|
-| 1.06, 1.07, 2.06, 4.02 | "Parachute" and "helium balloon" are never defined. Using either costs 5 points, but whether something counts is judged **only** from the team's labelled design drawing. A canopy labelled a "drag sail" isn't counted as one. |
+| 1.06, 1.07, 2.06, 4.02 | "Parachute" and "helium balloon" are never defined. Using either costs 5 points, but whether something counts is judged only from the team's labelled design drawing. A canopy labelled a "drag sail" isn't counted as one. |
 | 1.04, 1.12, 2.05 | The 2 × 2 × 2 ft size limit applies "before release", and deployable or collapsible structures are allowed. A capsule can be compact for the smallest-capsule points, then unfold once it's dropped. |
 | 1.10, 1.13 | "Any materials may be used", so teams aren't limited to the supplied kit. The kit itself includes three rules sheets, which are paper and can be built with. |
 | 1.02, 3.07 | Only the *competition* egg can't be test-dropped. The dummy egg each team builds around can be dropped as often as they like. |
@@ -90,22 +90,30 @@ lowest peak impact (2.02) and the lightest capsule (2.03), so no single design w
 
 ## My contributions
 
-- **Custom PCB (KiCad).** A compact 4-layer board that carries the parts directly:
-  - Seeed **XIAO nRF52840** microcontroller module, surface-mounted
-  - **ADXL375** ±200 g accelerometer in its LGA-14 package, in place of a breakout board
-  - **microSD socket** for data logging
-  - push button and decoupling capacitors
-  - 10 kΩ pull-up resistors
-  - pin headers for the OLED display and other off-board parts
-  - a mounting hole
+### Circuit board
 
-  I took it from schematic to fabrication outputs: Gerbers and drill files for NextPCB, plus a STEP model of
-  the assembled board.
-- **Revised egg housing (Onshape).** I remodelled the egg shell (versions 4 and 5) to fit the new board.
-- **Firmware fix.** I found that a `digitalWrite(SD_SCK, HIGH)` call after the SD card was initialised
-  stopped the egg from writing to the card. Removing it fixed logging.
-- **Bill of materials.** I rewrote the BOM around the new board, with specific DigiKey part numbers for
-  each component.
+I designed a small 4-layer board in KiCad that has these parts on it:
+
+- Seeed XIAO nRF52840 microcontroller module, surface-mounted
+- ADXL375 ±200 g accelerometer in its LGA-14 package, in place of a breakout board
+- microSD socket for data logging
+- push button and decoupling capacitors
+- 10 kΩ pull-up resistors
+- pin headers for the OLED display and other off-board parts
+- a mounting hole
+
+I drew the schematic, laid out the board, and exported the Gerbers and drill files for NextPCB and a STEP model
+of the assembled board. I also rewrote the bill of materials around it, with DigiKey part numbers for each
+component.
+
+### Housing
+
+I remodelled the egg shell in Onshape (versions 4 and 5) to fit the new board.
+
+### Firmware
+
+I found that a `digitalWrite(SD_SCK, HIGH)` call after the SD card was initialised
+stopped the egg from writing to the card. Removing it fixed logging.
 
 ## What I learned
 

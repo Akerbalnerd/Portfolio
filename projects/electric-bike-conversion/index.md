@@ -29,17 +29,17 @@ draft: false
 ---
 
 ## Overview
-I'm converting a normal bicycle into an electric bike, but not the usual way. The drive motor is a **flipsky 7070 BLDC outrunner** run by a **VESC**, and when it's finished there won't be a chain between the pedals and the wheel. Instead, the pedals will spin a second BLDC motor that works as a generator, and the controller reads that and decides how much power to send to the drive motor. That makes it **pedal-by-wire**, the same idea as fly-by-wire in airplanes.
+I'm converting a normal bicycle into an electric bike. The drive motor is a flipsky 7070 BLDC outrunner run by a VESC, and when it's finished there won't be a chain between the pedals and the wheel. The pedals will spin a second BLDC motor that works as a generator, and the controller reads that and decides how much power to send to the drive motor. That makes it pedal-by-wire, the same idea as fly-by-wire in airplanes.
 
 ## Why I'm building it
-Part of it is that it's just a cool thing to have. But it also has real benefits. Hill climbs get a lot less tiring, since the controller can add power when you need it.
+Part of it is that it's just a cool thing to have. It should also make hill climbs a lot less tiring, since the controller can add power when you need it.
 
 The bigger reason is safety. My dad got into a pretty bad biking accident and broke 7 bones (his clavicle and 6 ribs). Since the controller sits between the rider and the wheel, a pedal-by-wire system should be able to do some kind of stability assist, the same way fly-by-wire systems help keep an aircraft stable.
 
 ## The electronics
-I designed all of the control circuitry myself. Right now the controller is an **RP2350** module on perfboard, which is good enough for testing. Once the design is proven, I'm going to design custom PCBs for the controller and for power management.
+I designed all of the control circuitry myself. Right now the controller is an RP2350 module on perfboard, which is good enough for testing. Once the design is proven, I'm going to design custom PCBs for the controller and for power management.
 
-It will run off a **6S LiPo** battery.
+It will run off a 6S LiPo battery.
 
 ## Current status
 The motor, VESC and controller are ready, and I'm waiting on the LiPo battery to show up so I can start testing. Once it does, the first goal is getting the drive motor responding to the pedal generator, then tuning how that feels to ride.

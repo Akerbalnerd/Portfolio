@@ -98,7 +98,7 @@ export function getPhotos(project: Project): Photo[] {
       ordered.push({ ...hit, caption: meta.caption, alt: meta.alt ?? meta.caption ?? `${project.data.title} photo` });
   }
   for (const p of all) {
-    if (!ordered.some((o) => o.file === p.file)) ordered.push({ ...p, alt: `${project.data.title} — ${p.file.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ')}` });
+    if (!ordered.some((o) => o.file === p.file)) ordered.push({ ...p, alt: `${project.data.title}: ${p.file.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ')}` });
   }
   return ordered;
 }

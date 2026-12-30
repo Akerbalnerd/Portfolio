@@ -48,12 +48,12 @@ draft: false
 ---
 
 ## Overview
-For the TSA Fashion Design event, our team made an outfit with electronics built into it, and I was in charge of the electronics. Instead of using off-the-shelf boards, I designed multiple custom **RP2040** based microcontroller boards for it.
+For the TSA Fashion Design event, our team made an outfit with electronics built into it, and I was in charge of the electronics. I designed multiple custom boards for it, based on the RP2040.
 
 ## The boards
-- **Audio and LED controller** for the jacket, which played sound off a microSD card and ran the lights.
-- **Servo controller** for the pants, which drove the servos that lifted parts of the pants. This one uses a Seeed Studio XIAO RP2040 module instead of a bare RP2040 chip. It lives in a 3D-printed housing with a connector for each servo, and I printed mounts for the servos too.
-- **A button board** for controlling the outfit while it was being worn.
+- An audio and LED controller for the jacket, which played sound off a microSD card and ran the lights.
+- A servo controller for the pants, which drove the servos that lifted parts of the pants. This one uses a Seeed Studio XIAO RP2040 module instead of a bare RP2040 chip. It lives in a 3D-printed housing with a connector for each servo, and I printed mounts for the servos too.
+- A button board for controlling the outfit while it was being worn.
 
 ## Why custom boards
 Electronics in clothing have to be small, light and survive being moved around and worn, so a breadboard or a pile of jumper wires wasn't really an option. Designing my own boards meant I could make each one just do its job and fit where it needed to go.
@@ -67,4 +67,4 @@ Audio next to a power regulator can pick up noise, so I kept the driver as isola
 Before ordering the boards I printed the layouts on paper to check that everything would fit, but a paper printout doesn't catch everything. I'd picked the wrong footprint for one of the parts, so when the boards showed up it didn't fit, and I had to bodge it in with wires to make it work. Now I check every footprint against the datasheet before I order anything.
 
 ## What I learned
-Putting electronics in something that people wear is a completely different problem from a desktop project. Everything bends, moves and gets bumped, so I had to think a lot more about where the boards and wires go and how they're held in place.
+When someone is wearing the electronics, everything bends and gets bumped, so I had to think a lot more about where the boards and wires go and how they're held in place.

@@ -19,16 +19,16 @@ featured: true
 ## Overview
 I'm in the AICE Cambridge program at my school, and Cambridge Biology has a LOT of material to keep track of. I wanted a better way for me and my classmates to study it, so I started building my own study app.
 
-I built it in Xcode with SwiftUI for iOS, and I'm currently working on versions for Android and the web so that everyone in the class can use it, not just people with iPhones.
+I built it in Xcode with SwiftUI for iOS, and I'm currently working on versions for Android and the web so that people in the class who don't have iPhones can use it too.
 
 ## What it does
-- **Spaced repetition flashcards**, the same idea Anki uses. Cards you know well show up less often and cards you struggle with come back sooner.
-- **Built-in quizzes and review problems** for practicing the content.
-- **A daily Cambridge review question**, so there's always something small to do even on days you don't sit down to study.
-- **An up-to-date calendar** for the class, so tests and deadlines are in the same place as the study material.
+- Spaced repetition flashcards, the same idea Anki uses. Cards you know well show up less often and cards you struggle with come back sooner.
+- Built-in quizzes and review problems for practicing the content.
+- A daily Cambridge review question, so there's always something small to do even on days you don't sit down to study.
+- An up-to-date calendar for the class, so tests and deadlines are in the same place as the study material.
 
 ## Current status
 The app itself is built. Right now I'm setting up the backend, and as soon as that's done it's going straight out to testers. After that I want to put it on the Apple App Store so students at other Cambridge schools can use it too.
 
 ## What I want to improve
-Once testers have it, I want to find out how people actually use it, which features help them study and which ones they ignore, and fix things based on that instead of guessing.
+Once testers have it, I want to find out which features actually help people study and which ones they ignore, and fix things based on that.

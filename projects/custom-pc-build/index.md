@@ -14,13 +14,10 @@ draft: false
 In fifth grade, in 2021, I built my own computer. I wanted to understand the hardware behind the software I was using and see how all the parts actually fit together.
 
 ## The build
-- **CPU:** Intel Core i7-11700K
-- **GPU:** NVIDIA RTX 2060
-- **RAM:** 32 GB (this was 2021, RAM was a lot cheaper back then)
-- **Power supply:** reused from one of my dad's prebuilt computers
+It has an Intel Core i7-11700K, an NVIDIA RTX 2060 and 32 GB of RAM (this was 2021, RAM was a lot cheaper back then). I reused the power supply from one of my dad's prebuilt computers.
 
 ## How it went
 Nothing really went wrong the first time I powered it on, it just booted. Picking the parts was the bigger part of the project, making sure everything was compatible and that the reused power supply could handle it.
 
 ## What I learned
-This was one of the first times I took on a project where I had to learn everything on my own, and it made me a lot more comfortable working with hardware instead of treating a computer as a black box.
+This was one of the first times I took on a project where I had to learn everything on my own, and it made me a lot more comfortable working with hardware.

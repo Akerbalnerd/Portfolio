@@ -413,7 +413,7 @@ export async function mountCabinet3D(root: HTMLElement, PROJECTS: CabinetProject
       ctx.fillStyle = '#7a7064';
       ctx.font = `600 20px ${MONO}`;
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText(fitText(ctx, `PROJECT ${p.n} — ${p.date.toUpperCase()}`, w - 120, 600, 20, 14, MONO), 60, 62);
+      ctx.fillText(fitText(ctx, `PROJECT ${p.n} · ${p.date.toUpperCase()}`, w - 120, 600, 20, 14, MONO), 60, 62);
       ctx.fillStyle = '#1f1c18';
       ctx.fillText(fitText(ctx, p.title, w - 120, 600, 48, 32, SERIF), 60, 122);
       drawSketch(ctx, p, i);

@@ -23,8 +23,8 @@ It flew on a G class motor with around 120 Ns of total impulse. The payload was 
 ## Design
 
 - The airframe is made of a thin, weather-sealed cardboard material so that it is as light as possible.
-- The airframe is reinforced with laser-cut wooden inserts, which improves its structural integrity.
-- The gaskets holding the glass slide in place are intentionally undersized so they are constantly in tension, which improves shock absorption.
+- The airframe is reinforced with laser-cut wooden inserts to make it stronger.
+- The gaskets holding the glass slide in place are intentionally undersized so they are constantly in tension, which helps them absorb the shock.
 
 I designed the rocket in OpenRocket first to check its stability and simulate the flight, then modelled the payload mount in Onshape.
 

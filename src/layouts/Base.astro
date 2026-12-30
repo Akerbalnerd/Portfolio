@@ -16,7 +16,7 @@ interface Props {
   exit?: { href: string; label: string };
 }
 const { title, description = site.description, image, accent, chrome = 'bar', exit } = Astro.props;
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name} — Engineering Portfolio`;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Engineering Portfolio`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 ---

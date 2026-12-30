@@ -42,10 +42,10 @@ photos:
 draft: false
 ---
 
-**This project is a work in progress.** It runs in the car and shows the real speed, but I'm still testing it.
+This project is a work in progress. It runs in the car and shows the real speed, but I'm still testing it.
 
 ## Overview
-This is a small speedometer for a 2024 Tesla Model 3 that goes behind the steering wheel. A **Raspberry Pi 4** reads the speed off the car's CAN bus (the network the computers in the car use to talk to each other) through an **MCP2515** CAN controller, and shows it on a 2.8 inch touchscreen.
+This is a small speedometer for a 2024 Tesla Model 3 that goes behind the steering wheel. A Raspberry Pi 4 reads the speed off the car's CAN bus (the network the computers in the car use to talk to each other) through an MCP2515 CAN controller, and shows it on a 2.8 inch touchscreen.
 
 ## Why I'm building it
 The main issue I have with this car is that there's no speedometer behind the steering wheel. The speed is on the center screen, and I'd much rather have it right in front of me. I already had the Pi, the CAN controller and the screen, so I decided to use those.
@@ -53,7 +53,7 @@ The main issue I have with this car is that there's no speedometer behind the st
 ## How it works
 The car has an OBD port under the dash that sends out the speed 100 times a second. The Pi picks that up and shows it to one decimal place, with the other unit greyed out in the corner. There's also a light sensor that dims the screen when it gets dark.
 
-The software is written in **Rust**, and it draws straight to the screen without a desktop running underneath it. At first it took 18.4 seconds from getting power to showing a speed, and it's now down to about 10.9. Most of what's left is the Pi itself starting up.
+The software is written in Rust, and it draws straight to the screen without a desktop running underneath it. At first it took 18.4 seconds from getting power to showing a speed, and it's now down to about 10.9. Most of what's left is the Pi itself starting up.
 
 Apart from acknowledging messages, the Pi only listens. Anything else it tries to send to the car gets blocked before it reaches the CAN controller.
 

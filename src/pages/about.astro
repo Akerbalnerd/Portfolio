@@ -9,7 +9,7 @@ const projects = await getProjects();
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
 const usedIn = (tool: string) => projects.filter((p) => p.data.tools.some((t) => norm(t) === norm(tool)));
 
-// Group consecutive items that share a note, e.g. "Python · Arduino · C++ — reading & working knowledge".
+// Group consecutive items that share a note, e.g. "Python · Arduino · C++ (reading & working knowledge)".
 const skills = site.skills.map((a) => {
   const groups: { names: string[]; note?: string }[] = [];
   for (const it of a.items) {
@@ -85,7 +85,7 @@ const skills = site.skills.map((a) => {
                   {a.groups.map((g) => (
                     <p class="skill-line">
                       <span class="tool">{g.names.join(' · ')}</span>
-                      {g.note && <span class="note"> — {g.note}</span>}
+                      {g.note && <span class="note"> ({g.note})</span>}
                     </p>
                   ))}
                   {a.used.length > 0 && (
