@@ -40,12 +40,6 @@ photos:
   - file: log-labels.png
     caption: What comes up after tapping LOG, so I can label what I just did in the car.
     alt: A screen with four large buttons labelled Brake, Shift, Bump and Other, with the speed at the top left and Event 1 at the top right
-  - file: pi-header-wiring.png
-    caption: Where everything plugs into the Pi. The CAN board runs on 5 V, so all of its signals go through level shifters.
-    alt: A wiring diagram of the Raspberry Pi 40-pin header, with labels for the light sensor, two level shifters and the MCP2515 CAN board
-  - file: dash-scan.png
-    caption: The LiDAR scan of the dash and steering column after it was cleaned up and levelled. Units are mm.
-    alt: Four views of a 3D scan showing a flat dash surface in blue, the steering column in orange and pieces of the steering wheel rim
 draft: false
 ---
 
