@@ -19,6 +19,15 @@ photos:
   - file: on-the-dash.jpg
     caption: The speedometer in the car, reading 0.0 MPH while parked. The Pi and the CAN board are still out in the open on top of the dash.
     alt: A small screen reading 0.0 MPH on a white stand on the steering column, connected by a long ribbon cable to a Raspberry Pi and wiring on a white plate on top of the dash
+  - file: before-the-stand.jpg
+    caption: The same setup before the screen had a stand. The black cable on the left comes from the car, and the yellow and green twisted pair carries the CAN signal to the CAN board.
+    alt: A small screen reading 0.0 MPH leaning on a car dashboard, with a Raspberry Pi, a blue CAN board, an inline fuse and loose wiring on the dash above it
+  - file: first-car-test.jpg
+    caption: An early test in the car, with only dashes on the screen because no speed was coming through. The blue board on the left is the MCP2515, and the small one at the top right is the light sensor.
+    alt: A Raspberry Pi 4 wired to a blue MCP2515 board and a small light sensor on a car dashboard, above a screen showing dashes where the speed should be
+  - file: wiring-it-up.jpg
+    caption: The wiring outside of the car, with the Pi, the level shifters, the light sensor and the CAN board.
+    alt: A Raspberry Pi 4 connected by a tangle of coloured jumper wires to level shifters in a purple holder, a light sensor and a blue CAN board
   - file: gauge-layout.png
     caption: The gauge layout, captured from the Pi while it was running on simulated speeds.
     alt: A black screen with a white arc gauge from 0 to 100, reading 32.0 MPH in the middle and 52 km/h in the corner, with LAYOUT and LOG buttons at the bottom
