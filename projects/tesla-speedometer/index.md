@@ -14,8 +14,11 @@ tools:
 - Raspberry Pi
 - MCP2515
 - Rust
-cover: gauge-layout.png
+cover: on-the-dash.jpg
 photos:
+  - file: on-the-dash.jpg
+    caption: The speedometer in the car, reading 0.0 MPH while parked. The Pi and the CAN board are still out in the open on top of the dash.
+    alt: A small screen reading 0.0 MPH on a white stand on the steering column, connected by a long ribbon cable to a Raspberry Pi and wiring on a white plate on top of the dash
   - file: gauge-layout.png
     caption: The gauge layout, captured from the Pi while it was running on simulated speeds.
     alt: A black screen with a white arc gauge from 0 to 100, reading 32.0 MPH in the middle and 52 km/h in the corner, with LAYOUT and LOG buttons at the bottom
@@ -74,4 +77,4 @@ So far I have about 9 hours of logs, including an 8.7 mile drive. The port I'm u
 That means the wipers, lights, brake and gear aren't on this port at all. To get those I need to connect to the car's main vehicle bus, and I'm still working out which pins that is on this car. Once I'm on it, I'm going to do one thing at a time, like running the wipers or holding the brake, and look for what changes in the log.
 
 ## Current status
-It works in the car, and I'm testing it on real drives. I also scanned the dash with my phone's LiDAR so I have something to design a mount around in Onshape.
+It works in the car, and I'm testing it on real drives. I scanned the dash with my phone's LiDAR so I'd have something to design a mount around in Onshape. Right now the screen sits on a stand on the steering column, and the Pi and all of the wiring are still out in the open on top of the dash.
