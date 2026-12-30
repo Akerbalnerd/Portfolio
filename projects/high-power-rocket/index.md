@@ -3,7 +3,8 @@ title: High Power Rocket
 date: 2025-08-16
 summary: A High-Power capable rocket with an onboard payload built to protect a glass microscope slide from an impact
 color: "#cc4031"
-tags: [Rocketry, CAD]
+tags:
+- CAD
 role: Solo project
 status: Launched! 
 duration: 3 weeks

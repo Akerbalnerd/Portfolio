@@ -5,8 +5,7 @@ summary: A fourth-grade Valentine's Day box with a Raspberry Pi and a screen ins
 color: '#be185d'
 tags:
 - Software
-- Embedded Systems
-- Creative Technology
+- Embedded
 role: Solo project
 status: Built, class loved it
 tools:

@@ -6,7 +6,6 @@ color: '#3d6fd8'
 tags:
 - CAD
 - 3D Printing
-- Prototyping
 role: Solo projects
 status: Ongoing collection
 draft: true

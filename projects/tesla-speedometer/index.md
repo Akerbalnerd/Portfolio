@@ -4,10 +4,9 @@ date: '2026-12-12'
 summary: A small screen that goes behind the steering wheel of a 2024 Tesla Model 3 and shows the speed, read live from the car's CAN bus by a Raspberry Pi. It's a work in progress and I'm testing it in the car.
 color: '#475569'
 tags:
-- Embedded Systems
 - Electronics
+- Embedded
 - Software
-- Transportation
 role: Solo project
 status: Work in progress, testing in the car
 tools:
@@ -56,7 +55,7 @@ The car has an OBD port under the dash that sends out the speed 100 times a seco
 
 The software is written in **Rust**, and it draws straight to the screen without a desktop running underneath it. At first it took 18.4 seconds from getting power to showing a speed, and it's now down to about 10.9. Most of what's left is the Pi itself starting up.
 
-The Pi is only there to listen. Anything it tries to send to the car gets blocked before it reaches the CAN controller.
+Apart from acknowledging messages, the Pi only listens. Anything else it tries to send to the car gets blocked before it reaches the CAN controller.
 
 ## What went wrong
 The first time I tested the CAN board, nothing responded. Then the screen went completely black too, which turned out to be the ribbon cable.

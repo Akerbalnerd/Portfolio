@@ -3,7 +3,10 @@ title: Digital Egg Drop Circuit Board
 date: 2026-08-12
 summary: A custom 4-layer circuit board and revised housing for TamaDroppy, CNC Kitchen's open-source "digital egg" that measures the g-forces of an egg-drop challenge.
 color: "#e3a72f"
-tags: [PCB, CAD, Embedded]
+tags:
+- PCB
+- CAD
+- Embedded
 role: PCB design, housing revision & firmware fix, building on CNC Kitchen's open-source design
 status: Dropped!
 duration: 2 weeks

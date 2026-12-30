@@ -6,8 +6,7 @@ color: '#be185d'
 tags:
 - PCB
 - Electronics
-- Wearables
-- TSA
+- Embedded
 role: Electronics and PCB design
 status: Competed
 tools:
@@ -55,6 +54,11 @@ For the TSA Fashion Design event, our team made an outfit with electronics built
 
 ## Why custom boards
 Electronics in clothing have to be small, light and survive being moved around and worn, so a breadboard or a pile of jumper wires wasn't really an option. Designing my own boards meant I could make each one just do its job and fit where it needed to go.
+
+## The hardest part
+The audio driver was definitely the hardest part. I'd never designed one before, and even though I used an IC for it, it was still very difficult. I also accidentally made it harder for myself by putting it on the board last. It needed 5V, and the only place I could get that was right next to the power regulator, so I had to cram everything in there even though I finished with a large empty space on the rest of the board.
+
+Audio next to a power regulator can pick up noise, so I kept the driver as isolated as I could and used an LDO instead of a buck converter, so there was less noise to begin with. The speakers weren't great anyway, because they had to fit inside a jacket and we got them for pretty cheap, but it sounded fine.
 
 ## What went wrong
 Before ordering the boards I printed the layouts on paper to check that everything would fit, but a paper printout doesn't catch everything. I'd picked the wrong footprint for one of the parts, so when the boards showed up it didn't fit, and I had to bodge it in with wires to make it work. Now I check every footprint against the datasheet before I order anything.

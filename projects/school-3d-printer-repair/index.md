@@ -5,8 +5,6 @@ summary: A teacher at my middle school paid me to diagnose and fix their Prusa M
 color: '#0e7490'
 tags:
 - 3D Printing
-- Troubleshooting
-- Engineering
 role: Repair technician (paid)
 status: Fixed!
 tools:

@@ -4,7 +4,7 @@ date: '2020-04-01'
 summary: A Raspberry Pi camera I set up in fourth grade so I could see what was going on in the hallway while doing school from my bedroom.
 color: '#0e7490'
 tags:
-- Embedded Systems
+- Embedded
 - Software
 - Electronics
 role: Solo project

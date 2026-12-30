@@ -5,8 +5,7 @@ summary: An iOS study app for AICE Cambridge Biology with spaced-repetition flas
 color: '#2f8f5b'
 tags:
 - Software
-- Education
-- App Development
+- Biology
 role: Solo developer
 status: Backend in progress, testers next
 tools:
@@ -15,7 +14,6 @@ tools:
 - Xcode
 draft: false
 featured: true
-order: 2
 ---
 
 ## Overview

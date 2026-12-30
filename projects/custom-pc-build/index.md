@@ -4,7 +4,6 @@ date: '2021-03-30'
 summary: Built my own PC in fifth grade around an Intel i7-11700K and an RTX 2060.
 color: '#7c3aed'
 tags:
-- Computer Hardware
 - Electronics
 role: Solo build
 status: Built, booted first try

@@ -4,10 +4,8 @@ date: '2026-08-01'
 summary: Converting a regular bicycle into an electric bike where the pedals drive a generator instead of a chain, with control electronics I designed myself.
 color: '#c2410c'
 tags:
-- Electrical Engineering
-- Embedded Systems
-- Mechanical Design
-- Transportation
+- Electronics
+- Embedded
 role: Solo project
 status: Waiting on battery for testing
 tools:
@@ -28,7 +26,6 @@ photos:
     caption: Starting the teardown, rear wheel off.
     alt: A dark blue bicycle lying on a garage floor with its rear wheel removed and lying behind it
 draft: false
-order: 4
 ---
 
 ## Overview

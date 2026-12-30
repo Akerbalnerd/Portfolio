@@ -5,8 +5,6 @@ summary: I designed a plasmid in Benchling to make yeast produce a heat-stable g
 color: '#2f8f5b'
 tags:
 - Biology
-- Synthetic Biology
-- Design
 role: Solo project
 status: Design complete
 tools:

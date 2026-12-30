@@ -5,9 +5,7 @@ summary: An animatronic box, 15 in × 3 ft × 4 ft, where I built the electronic
 color: '#be185d'
 tags:
 - Robotics
-- Mechanical Design
 - Electronics
-- TSA
 role: Electronics, mechanics and shell
 status: 4th place at state
 draft: true

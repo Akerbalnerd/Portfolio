@@ -5,13 +5,11 @@ summary: Second in command of the electronics group on FRC team 5827, wiring the
 color: '#6d28d9'
 tags:
 - Robotics
-- Electronics
 - PCB
-- Team Engineering
+- Electronics
 role: Electronics group, second in command
 status: Current season
 draft: false
-order: 3
 ---
 
 ## Overview

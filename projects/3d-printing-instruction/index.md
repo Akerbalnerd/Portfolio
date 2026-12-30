@@ -5,8 +5,6 @@ summary: Paid lessons teaching about 10 kids and teens how to slice, print, mode
 color: '#2f8f5b'
 tags:
 - 3D Printing
-- Education
-- Mentorship
 role: Instructor (paid)
 status: Taught about 10 students
 duration: Dec 2025 – May 2026

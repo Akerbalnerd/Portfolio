@@ -4,10 +4,9 @@ date: '2026-10-01'
 summary: A smart ring that records voice notes, and a research project on whether compressing audio on the ring saves more battery than it costs.
 color: '#3d6fd8'
 tags:
-- Research
 - PCB
-- Embedded Systems
-- Electrical Engineering
+- Electronics
+- Embedded
 role: Student researcher, mentored by Maya Doerr (UCLA EE PhD student)
 status: Boards in hand, waiting on parts
 tools:
@@ -20,7 +19,6 @@ photos:
     alt: A tiny bare green circuit board balanced on a fingertip, with a square chip footprint in the center and many small component pads around it
 draft: false
 featured: true
-order: 1
 ---
 
 ## Overview
