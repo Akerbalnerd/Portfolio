@@ -12,7 +12,7 @@ export const site = {
   email: 'ruzgar.kilicli@outlook.com',
   github: 'https://github.com/Akerbalnerd',
   /** Full LinkedIn profile URL. Leave empty ('') to hide the link. */
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/ruzgar-kilicli-a84864337/',
   /** Path inside /public. Replace public/resume.pdf with your own CV. */
   resume: 'resume.pdf',
   location: 'Kirkland, Washington',
