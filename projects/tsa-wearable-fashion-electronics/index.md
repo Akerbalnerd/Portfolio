@@ -41,6 +41,9 @@ photos:
   - file: UnderglowLights.jpeg
     caption: The LEDs glowing green out of the jacket sleeve.
     alt: A hand held out with green light shining from inside a black jacket sleeve
+labels:
+  jacket-suit-control: Suit Control board and button board (jacket)
+  pants-servo-control: Servo Breakout board (pants)
 draft: false
 ---
 
@@ -49,7 +52,7 @@ For the TSA Fashion Design event, our team made an outfit with electronics built
 
 ## The boards
 - **Audio and LED controller** for the jacket, which played sound off a microSD card and ran the lights.
-- **Servo controller** for the pants, which drove the servos that lifted parts of the pants. It lives in a 3D-printed housing with a connector for each servo, and I printed mounts for the servos too.
+- **Servo controller** for the pants, which drove the servos that lifted parts of the pants. This one uses a Seeed Studio XIAO RP2040 module instead of a bare RP2040 chip. It lives in a 3D-printed housing with a connector for each servo, and I printed mounts for the servos too.
 - **A button board** for controlling the outfit while it was being worn.
 
 ## Why custom boards
